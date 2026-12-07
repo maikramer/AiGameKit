@@ -980,6 +980,8 @@ def batch_cmd(
                     rig_out,
                     seed=seed,
                     rig_profile=rg,
+                    rig_source=row.rig_source,
+                    rig_target_facing=row.rig_target_facing,
                     gpu_ids=gpu_ids,
                     gpu=str(getattr(row, "gpu", "auto") or "auto"),
                 )
@@ -1010,6 +1012,7 @@ def batch_cmd(
                     anim_out,
                     preset=preset,
                     anim_pack=row.animate_anim_pack or anim_prof.anim_pack,
+                    animal_bone_map=row.animate_animal_bone_map,
                     clips=row.animate_clips or anim_prof.clips,
                     facing=row.animate_facing,
                     procedural=anim_prof.procedural if row.animate_procedural is None else row.animate_procedural,

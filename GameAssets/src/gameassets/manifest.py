@@ -319,6 +319,7 @@ class ManifestRow:
     animate_facing: str | None = None
     # anim_pack: quaternius | quaternius2 | villager | both | all | lista (ex.: both,villager)
     animate_anim_pack: str | None = None
+    animate_animal_bone_map: Path | None = None
     # Controlos Omni por asset (override de ``text3d.omni`` no game.yaml).
     omni: Any | None = None
     # Seed absoluto por asset (re-roll cirúrgico). Omitido → determinístico
@@ -344,6 +345,8 @@ class ManifestRow:
     # (enchimento — fica na GPU mais pequena e deixa a grande livre) ou
     # ``auto`` (deriva da categoria). Ver docs/GAMEASSETS_UMS_BATCH.md.
     criticality: str = "auto"
+    rig_source: Path | None = None
+    rig_target_facing: str | None = None
 
 
 def effective_image_source(profile: GameProfile, row: ManifestRow) -> str:
@@ -495,6 +498,12 @@ def _rows_from_doc(doc: Any, path: Path) -> list[ManifestRow]:
                 if row_paint3d["to_paint_faces"] < 4:
                     raise ValueError(f"asset {entry.get('id')!r}: paint3d.to_paint_faces deve ser >= 4")
 
+        target_facing = entry.get("rig_target_facing")
+        if target_facing is not None and (target_facing not in ("+x", "-x", "+z", "-z") or not entry.get("rig_source")):
+            raise ValueError(
+                f"asset {entry.get('id')!r}: rig_target_facing requires rig_source and a glTF horizontal axis"
+            )
+
         gpu_raw = str(entry.get("gpu") or "auto").strip().lower()
         if gpu_raw not in ("remote", "local", "auto"):
             raise ValueError(
@@ -542,6 +551,7 @@ def _rows_from_doc(doc: Any, path: Path) -> list[ManifestRow]:
                 animate_force_preset=animate_cfg.get("force_preset"),
                 animate_facing=animate_cfg.get("facing"),
                 animate_anim_pack=animate_cfg.get("anim_pack"),
+                animate_animal_bone_map=(path.parent / animate_cfg["animal_bone_map"]).resolve() if animate_cfg.get("animal_bone_map") else None,
                 omni=row_omni,
                 seed=row_seed,
                 text3d=row_text3d,
@@ -550,6 +560,8 @@ def _rows_from_doc(doc: Any, path: Path) -> list[ManifestRow]:
                 refine=row_refine,
                 gpu=gpu_raw,
                 criticality=crit_raw,
+                rig_target_facing=target_facing,
+                rig_source=(path.parent / entry["rig_source"]).resolve() if entry.get("rig_source") else None,
             )
         )
     if not rows:

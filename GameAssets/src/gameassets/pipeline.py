@@ -170,7 +170,22 @@ def _rigging3d_pipeline_argv(
     hw_auto: bool = True,
     quality: str | None = None,
     gpu: str | None = None,
+    rig_source: Path | None = None,
+    rig_target_facing: str | None = None,
 ) -> list[str]:
+    if rig_source is not None:
+        return [
+            rigging3d_bin,
+            "transfer-weights",
+            "--source",
+            str(rig_source),
+            *(["--target-facing", rig_target_facing] if rig_target_facing else []),
+            "--target",
+            str(mesh_in),
+            "--output",
+            str(mesh_out),
+            "--no-finish",
+        ]
     args = [rigging3d_bin]
     if gpu_ids:
         args.extend(["--gpu-ids", ",".join(str(g) for g in gpu_ids)])
@@ -203,6 +218,7 @@ def _animator3d_game_pack_argv(
     procedural: bool = False,
     force_preset: bool = False,
     anim_pack: str = "quaternius",
+    animal_bone_map: Path | None = None,
     facing: str | None = None,
     ik_limits: bool | None = None,
 ) -> list[str]:
@@ -224,6 +240,8 @@ def _animator3d_game_pack_argv(
         args.append("--force-preset")
     if anim_pack and anim_pack != "quaternius":
         args.extend(["--anim-pack", anim_pack])
+    if animal_bone_map:
+        args.extend(["--animal-bone-map", _shell_path(animal_bone_map)])
     if ik_limits is False:
         args.append("--no-ik-limits")
     return args
@@ -938,7 +956,7 @@ def _texture_subprocess_argv(
     if effective_style in ("solid", "perlin"):
         row_seed = _seed_for_row(profile, row_id) if row_id else None
         return _paint3d_quick_argv(paint3d_bin, p3, mesh_in, mesh_out, row_seed=row_seed)
-    return _paint3d_texture_argv(
+    args = _paint3d_texture_argv(
         paint3d_bin,
         p3,
         mesh_in,
@@ -950,6 +968,9 @@ def _texture_subprocess_argv(
         category=row.category if row else None,
         texture_size=_resolve_paint_texture_size(profile, row),
     )
+    if row is not None and row.paint3d and row.paint3d.get("memory_efficient") is not None:
+        args.append("--memory-efficient" if row.paint3d["memory_efficient"] else "--no-memory-efficient")
+    return args
 
 
 def _remesh_shape_to_target(
@@ -1906,11 +1927,15 @@ def _resolve_lod0_texture_size(profile: GameProfile, row: ManifestRow | None = N
 
 
 def _resolve_paint_texture_size(profile: GameProfile, row: ManifestRow | None = None) -> int:
-    """Atlas size efectivo: override game.yaml, senão size_m ∩ quality cap.
+    """Atlas size efectivo: override do asset ou do jogo, senão size_m ∩ quality cap.
 
-    ``paint3d.texture_size`` explícito no perfil ganha. Sem override: ladder por
+    ``paint3d.texture_size`` por asset ganha ao perfil. Sem override: ladder por
     ``char_m`` (balde 512 … casa 4096) nunca acima do cap do tier de geração.
     """
+    if row is not None and row.paint3d and row.paint3d.get("texture_size") is not None:
+        size = int(row.paint3d["texture_size"])
+        if size > 0:
+            return size
     p3 = profile.paint3d
     if p3 is not None and p3.texture_size is not None and int(p3.texture_size) > 0:
         return int(p3.texture_size)
@@ -1967,6 +1992,7 @@ def _paint_item_overrides(profile: GameProfile, row: ManifestRow | None) -> dict
     opts: dict[str, object] = {}
     if row is not None and row.paint3d:
         for key in (
+            "memory_efficient",
             "max_views",
             "view_resolution",
             "render_size",
@@ -3332,7 +3358,7 @@ def run_master_pipeline(
 
             rig_gpu = str(getattr(row, "gpu", "auto") or "auto")
             rig_remote = gpu_is_remote(rig_gpu)
-            if not rig_remote:
+            if not rig_remote and row.rig_source is None:
                 # Só o vramd local precisa de ser zerado: no remoto o job passa
                 # pelo supervisor e um `zero` mataria o worker do próprio rig.
                 _release_vramd_before_external_stage("rigging3d")
@@ -3347,6 +3373,8 @@ def run_master_pipeline(
                 rigged_p,
                 seed=_seed_for_row(profile, row.id),
                 rig_profile=profile.rigging3d,
+                rig_source=row.rig_source,
+                rig_target_facing=row.rig_target_facing,
                 gpu_ids=gpu_ids,
                 hw_auto=profile.hw_auto,
                 quality=profile.generation,
@@ -3400,6 +3428,7 @@ def run_master_pipeline(
                     force_preset=eff_force_preset,
                     facing=row.animate_facing,
                     anim_pack=eff_anim_pack,
+                    animal_bone_map=row.animate_animal_bone_map,
                     ik_limits=anim_prof.ik_limits,
                 )
                 _release_vramd_before_external_stage("animate")
@@ -3419,7 +3448,9 @@ def run_master_pipeline(
             promotion_kind = "animated"
         elif _rigged_ok(rigged_p):
             rig_source = rigged_p
-            promotion_kind = "rigged"
+            # An authored weight donor may also supply the complete action library.
+            # Its LODs must pass the animation gate even without a procedural stage.
+            promotion_kind = "animated" if _animated_ok(rigged_p) else "rigged"
 
     # Fallback de resume: entregável já promovido mas os intermediários foram
     # apagados — a ladder (re)gera-se a partir do próprio lod0 (o import do

@@ -820,3 +820,51 @@ class TestMissingInputsHint:
         profile.write_text("style: {}\n", encoding="utf-8")
         manifest.write_text("rows: []\n", encoding="utf-8")
         assert missing_inputs_hint(profile, manifest) is None
+
+
+def test_creature_manifest_reuses_rig_and_requests_compact_paint(tmp_path: Path) -> None:
+    from gameassets.manifest import load_manifest
+    from gameassets.pipeline import _paint_item_overrides
+
+    manifest = tmp_path / "creatures.yaml"
+    manifest.write_text(
+        "assets:\n  - id: sheep\n    idea: ewe\n    rig_source: rigs/sheep.glb\n"
+        "    paint3d: {memory_efficient: true, texture_size: 1024}\n",
+        encoding="utf-8",
+    )
+    (row,) = load_manifest(manifest)
+    profile = GameProfile(title="T", genre="G", tone="t", style_preset="lowpoly")
+    mesh, image, out = (tmp_path / name for name in ("mesh.glb", "ref.png", "rigged.glb"))
+    assert _rigging3d_pipeline_argv("rigging3d", mesh, out, seed=None, rig_profile=None, rig_source=row.rig_source) == [
+        "rigging3d",
+        "transfer-weights",
+        "--source",
+        str(tmp_path / "rigs/sheep.glb"),
+        "--target",
+        str(mesh),
+        "--output",
+        str(out),
+        "--no-finish",
+    ]
+    assert _paint_item_overrides(profile, row)["memory_efficient"] is True
+    argv = _texture_subprocess_argv("paint3d", profile, mesh, image, out, row=row)
+    assert "--memory-efficient" in argv
+    assert argv[argv.index("--texture-size") + 1] == "1024"
+
+
+def test_template_aligns_side_facing_painted_mesh(tmp_path: Path) -> None:
+    from gameassets.manifest import load_manifest
+
+    path = tmp_path / "fauna.yaml"
+    path.write_text("assets:\n  - id: hare\n    idea: hare\n    rig_source: hare.glb\n    rig_target_facing: +x\n")
+    (row,) = load_manifest(path)
+    argv = _rigging3d_pipeline_argv(
+        "rigging3d",
+        tmp_path / "paint.glb",
+        tmp_path / "out.glb",
+        seed=None,
+        rig_profile=None,
+        rig_source=row.rig_source,
+        rig_target_facing=row.rig_target_facing,
+    )
+    assert argv[argv.index("--target-facing") + 1] == "+x"

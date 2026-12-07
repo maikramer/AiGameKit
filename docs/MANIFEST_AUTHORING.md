@@ -136,6 +136,9 @@ assets:
 | `omni.control_type` | opcional | Softfill se omitido; humanoid → `pose`, props → `bbox` |
 | `text3d.*` | raro | Override lab (octree, mc_level, morph…) — ver §6 |
 | `animate` / `rig` | se no pipeline | Preset Quaternius; bipedes → `humanoid` + `force_preset` |
+| `rig_source` | opcional | GLB de referência relativo ao manifesto. Na etapa de rig, transfere o esqueleto e os pesos do modelo em repouso para a nova malha pintada. O rig também transmite as ações quando a referência as contém. |
+| `rig_target_facing` | opcional | Eixo frontal glTF da malha pintada (`+x`, `-x`, `+z` ou `-z`) quando o `rig_source` já olha para +Z. A rotação precede a transferência dos pesos. Sem esta opção, a referência e a pintura usam os mesmos eixos. |
+| `paint3d.memory_efficient` | opcional | `true` pede pintura SDNQ uint8 mesmo num worker remoto. Omitido, a escolha segue o hardware disponível. |
 | `criticality` | opcional | `high`/`hero`, `normal`, `low`/`filler`, `auto` (default: pela `category`). Com várias GPUs o vramd põe os críticos na GPU de melhor tier e o enchimento na mais pequena — ver [`GAMEASSETS_UMS_BATCH.md`](GAMEASSETS_UMS_BATCH.md#várias-gpus-e-peers) |
 | `gpu` | opcional | `remote`/`local`/`auto` — em que vramd correm as fases GPU |
 

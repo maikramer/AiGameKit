@@ -202,3 +202,12 @@ class TestIkLimitsPlumbing:
 
     def test_profile_true(self) -> None:
         assert self._profile({"ik_limits": True}).ik_limits is True
+
+
+def test_animal_profile_passes_species_and_bone_map():
+    args = _animator3d_game_pack_argv(
+        "animator3d", Path("fox.glb"), Path("motion.glb"), preset="quadruped",
+        anim_pack="quaternius-animals:fox", animal_bone_map=Path("fox-bones.json"),
+    )
+    assert args[args.index("--anim-pack") + 1] == "quaternius-animals:fox"
+    assert Path(args[args.index("--animal-bone-map") + 1]).name == "fox-bones.json"

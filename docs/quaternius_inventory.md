@@ -300,3 +300,17 @@ constraint + bake visual (funciona mas é lento — re-avalia depsgraph por fram
 delta em armature-space com parent desejado ("bola de carne"), e conjugação
 (body deitado). A axis correction com swing removal é a única que produz resultado
 correcto **e** é rápida (cálculo fixo por osso, não por frame).
+
+## Ultimate Animated Animal Pack
+
+O catálogo `quaternius-animals` contém 12 modelos e 150 animações no total. Cada espécie tem a sua própria lista. A raposa e o lobo têm 12 clipes cada, incluindo `Walk`, `Gallop`, `Eating` e `Attack`. A seleção de espécie é explícita para rigs com outro nome. [Quaternius, CC0](https://quaternius.com/packs/ultimateanimatedanimals.html)
+
+```sh
+animator3d list-animations --pack quaternius-animals
+animator3d list-animations --pack quaternius-animals:fox --json
+animator3d game-pack Fox.glb fox-motion.glb --anim-pack quaternius-animals:fox
+animator3d game-pack my-fox.glb my-fox-motion.glb --anim-pack quaternius-animals:fox \
+  --animal-bone-map fox-bones.json --clips Walk,Eating
+```
+
+O comando carrega o GLB da espécie sob demanda e valida o SHA-256 do arquivo antes de usar a cache. O lock fixa a revisão do espelho GLB e guarda os nomes originais das faixas. O rig nativo conserva as curvas originais. Um rig diferente usa um JSON que associa cada osso do alvo ao osso da fonte, incluindo seus ancestrais. O alvo deve ter a frente em +Z glTF ou indicar o eixo atual com `--facing`. No GameAssets, a entrada equivalente é `animate: { anim_pack: 'quaternius-animals:fox', animal_bone_map: fox-bones.json }` com o caminho relativo ao manifest. O retarget conserva as faixas preexistentes de outros nomes.
