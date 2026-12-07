@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from aigamekit_shared.animal_pack import PACK as ANIMAL_PACK, catalog as animal_catalog
 from aigamekit_shared.anim_packs import AnimPackError, expand_anim_packs
 from aigamekit_shared.progress import STATUS_ERROR, STATUS_OK, TOOL_ANIMATOR3D, emit_progress, emit_result
 from rich.console import Console
@@ -1018,6 +1019,10 @@ _PRESETS: dict[str, list[tuple[str, dict[str, object]]]] = {
         ("quadruped_keyframes", {"frame_end": 49, "motion": "walk", "action_name": "Animator3D_Walk"}),
         ("quadruped_keyframes", {"frame_end": 37, "motion": "run", "action_name": "Animator3D_Run"}),
         ("quadruped_keyframes", {"frame_end": 36, "motion": "jump", "action_name": "Animator3D_Jump"}),
+        ("quadruped_keyframes", {"frame_end": 73, "motion": "graze", "action_name": "Animator3D_Graze"}),
+        ("quadruped_keyframes", {"frame_end": 85, "motion": "watch", "action_name": "Animator3D_Watch"}),
+        ("quadruped_keyframes", {"frame_end": 49, "motion": "listen", "action_name": "Animator3D_Listen"}),
+        ("quadruped_keyframes", {"frame_end": 45, "motion": "stalk", "action_name": "Animator3D_Stalk"}),
     ],
     "avian": [
         ("bird_keyframes", {"frame_end": 49, "motion": "perch", "action_name": "Animator3D_Perch"}),
@@ -1096,7 +1101,7 @@ _PRESETS: dict[str, list[tuple[str, dict[str, object]]]] = {
     show_default=True,
     callback=_validate_anim_pack_opt,
     help=(
-        "Pack(s) de retarget: quaternius (UAL1), quaternius2 (UAL2, sem "
+        "Pack animal: quaternius-animals:fox (ou outra espécie). Packs bípedes: quaternius (UAL1), quaternius2 (UAL2, sem "
         "locomoção base), villager (Kevin Iglesias: farming/pesca/mining — "
         "FBX por clip), both (UAL1+UAL2) ou all (villager + UAL1 + UAL2: a "
         "UAL substitui idle/gather e os trabalhos exclusivos do villager "
@@ -1115,6 +1120,7 @@ _PRESETS: dict[str, list[tuple[str, dict[str, object]]]] = {
         "Poses válidas ficam intactas."
     ),
 )
+@click.option("--animal-bone-map", type=click.Path(path_type=Path, exists=True), help="JSON para rig animal customizado: osso alvo → osso Quaternius.")
 def cmd_game_pack(
     input_path: Path,
     output_path: Path,
@@ -1124,6 +1130,7 @@ def cmd_game_pack(
     force_preset: bool,
     procedural: bool,
     anim_pack: str,
+    animal_bone_map: Path | None = None,
     facing: str = "auto",
     ik_limits: bool = True,
 ) -> None:
@@ -1165,6 +1172,30 @@ def cmd_game_pack(
     arm_name = arms[0].name
 
     emit_progress(item_id, TOOL_ANIMATOR3D, phase="loading_bpy", percent=100)
+
+    pack_key = anim_pack.strip().lower()
+    if pack_key.partition(":")[0] == ANIMAL_PACK:
+        from aigamekit_shared.animal_pack import native_clips
+
+        from .animal_retarget import game_pack
+
+        species = pack_key.partition(":")[2] or re.sub(r"_(?:rigged|animated|lod0).*$", "", item_id.lower())
+        if species not in animal_catalog()["animals"]:
+            raise click.ClickException("Indica a espécie, por exemplo --anim-pack quaternius-animals:fox")
+        if procedural:
+            raise click.ClickException("Escolhe retarget animal ou --procedural.")
+        if facing not in ("auto", "+z"):
+            bpy_ops.canonicalize_creature_facing(arm_name, facing=facing)
+        wanted = [n.strip() for n in clip_filter.split(",")] if clip_filter else None
+        try:
+            mapping = json.loads(animal_bone_map.read_text()) if animal_bone_map else None
+            native = mapping is None and facing in ("auto", "+z") and not draco
+            if not (native and native_clips(input_path, output_path, species, wanted)):
+                game_pack(arms[0], species, mapping, wanted, output_path, draco)
+        except (ValueError, OSError) as exc:
+            raise click.ClickException(str(exc)) from exc
+        emit_result(item_id, TOOL_ANIMATOR3D, STATUS_OK, output=str(output_path.resolve()), seconds=time.monotonic()-t0)
+        return
 
     # Auto-deteção de tipo de rig: se o preset é humanoid (default) mas o rig
     # não é humanoid (criatura), muda automaticamente para preset creature com
@@ -1234,6 +1265,9 @@ def cmd_game_pack(
                 seconds=elapsed,
             )
             raise click.ClickException(f"Nenhum clip corresponde ao filtro: {clip_filter}")
+
+    if any(kw.get("motion") in {"graze", "listen", "watch", "stalk"} for _, kw in steps):
+        bpy_ops.anchor_quadruped_shoulders(arm_name)
 
     total = len(steps)
     generated = []
@@ -1326,7 +1360,7 @@ def _short_group_title(group: str) -> str:
     show_default=True,
     callback=_validate_anim_pack_opt,
     help=(
-        "Catálogo a listar — mesma gramática do game-pack --anim-pack: "
+        "quaternius-animals lista as espécies e os clipes CC0. Catálogo a listar — mesma gramática do game-pack --anim-pack: "
         "quaternius (UAL1), quaternius2 (UAL2), villager (Kevin Iglesias; "
         "variante feminina: --profile villager-f), both (UAL1+UAL2), all "
         "(cadeia completa do game-pack: villager + UAL1 + UAL2) ou lista por "
@@ -1352,6 +1386,16 @@ def cmd_list_animations(pack: str, profile_name: str | None, as_json: bool) -> N
     """
     from . import retarget as rt
 
+    if not profile_name and pack.lower().strip().partition(":")[0] == ANIMAL_PACK:
+        animals = animal_catalog()["animals"]
+        species = pack.lower().strip().partition(":")[2]
+        rows = {k: [n.rsplit("|", 1)[-1] for n in v["clips"]] for k, v in animals.items() if not species or k == species}
+        if as_json:
+            click.echo(json.dumps({"pack": ANIMAL_PACK, "animals": rows}))
+        else:
+            for animal, names in rows.items():
+                click.echo(f"{animal} ({len(names)})  " + ", ".join(names))
+        return
     if profile_name:
         specs: list[tuple[str | None, str]] = [(None, profile_name)]
     else:
@@ -2233,6 +2277,125 @@ def cmd_ik_limits(input_path: Path, output_path: Path, profile_name: str | None,
         f"[green]ik-limits[/green] · {len(all_stats)} clip(s) · {total_fixes} correção(ões) → {output_path.resolve()}"
     )
     emit_result(item_id, TOOL_ANIMATOR3D, STATUS_OK, output=str(output_path.resolve()), seconds=elapsed)
+
+
+@main.command("fauna-sets")
+@click.option("--family", default=None, help="Filtrar por familia (canine, rodentia, heavyhooved, leanhooved, bird, fish, lizard).")
+@click.option("--clips", "want_clips", is_flag=True, help="Listar os clips e os rotulos de cada conjunto.")
+@click.option("--json-out", "json_out", is_flag=True, help="Saida em JSON (stdout).")
+def cmd_fauna_sets(family: str | None, want_clips: bool, json_out: bool) -> None:
+    """Lista o catalogo medido da biblioteca Hyper3D (conjuntos, clips, fases).
+
+    Os GLB nao vivem neste repo: `fauna-clips` aponta para eles com o caminho
+    do conjunto (ex.: `<Vael>/art/fauna/mcp/hyper3d/library/canine-0-9`).
+    """
+    from . import fauna_library
+
+    index = fauna_library.catalogue()
+    sets = {
+        folder: entry
+        for folder, entry in index["sets"].items()
+        if family is None or entry["family"] == family
+    }
+    if json_out:
+        print(json.dumps(sets, ensure_ascii=False, indent=1))
+        return
+    table = Table(title=f"Biblioteca Hyper3D ({len(sets)} conjuntos)")
+    table.add_column("conjunto")
+    table.add_column("familia")
+    table.add_column("portador")
+    table.add_column("clips", justify="right")
+    for folder, entry in sorted(sets.items()):
+        table.add_row(folder, entry["family"], entry["carrier"], str(len(entry["clips"])))
+    console.print(table)
+    if want_clips:
+        for folder, entry in sorted(sets.items()):
+            console.print(f"[bold]{folder}[/bold] ({entry['family']})")
+            for name, clip in entry["clips"].items():
+                facts = clip.get("facts") or {}
+                phase = ""
+                if facts:
+                    phase = "  phase " + " ".join(f"{value:.2f}" for value in facts["phase"])
+                body = clip.get("body") or {}
+                if body:
+                    # O corpo em relacao ao repouso: e o que separa um clip em que o
+                    # peixe rola de lado de outro em que ergue o focinho.
+                    span = lambda key: "..".join(f"{value:+.0f}" for value in body[key])  # noqa: E731
+                    phase += (
+                        f"  pitch {span('pitch')} roll {span('roll')}"
+                        f" sobe {body['climb'][1]:+.2f}"
+                    )
+                label = clip.get("label") or "?"
+                note = f" — {clip['note']}" if clip.get("note") else ""
+                console.print(f"  {name}  {clip['seconds']:.2f}s  {label}{note}{phase}")
+    missing = index.get("missing") or {}
+    if missing:
+        console.print(f"[yellow]Falta do servico:[/yellow] {json.dumps(missing)}")
+
+
+@main.command("fauna-clips")
+@click.argument("source_path", type=click.Path(path_type=Path, exists=True))
+@click.argument("target_path", type=click.Path(path_type=Path, exists=True))
+@click.argument("output_path", type=click.Path(path_type=Path))
+@click.option(
+    "--clips",
+    "clip_spec",
+    required=True,
+    help="name[=Nome[:gait]],… ou `all` (gait: walk, trot, gallop, canter, bound, half-bound, hop).",
+)
+@click.option("--scale", type=float, default=None, help="Metros por unidade do clip (omissao: razao da perna traseira).")
+@click.option("--gain", default="", help="Neck=2.2,Neck1=2.2: multiplica o balanco das juntas nomeadas.")
+@click.option("--no-fit-head", is_flag=True, help="Deixa o pescoco como a origem o mexe (sem chegar ao chao).")
+@click.option("--replace", is_flag=True, help="Substitui no alvo os clips com o mesmo nome.")
+@click.option("--floating", is_flag=True, help="Nada toca o chao (peixe, ave): o clip guarda a sua subida.")
+def cmd_fauna_clips(
+    source_path: Path,
+    target_path: Path,
+    output_path: Path,
+    clip_spec: str,
+    scale: float | None,
+    gain: str,
+    no_fit_head: bool,
+    replace: bool,
+    floating: bool,
+) -> None:
+    """Transfere clips de um conjunto da biblioteca Hyper3D para um GLB rigado.
+
+    SOURCE e o GLB de um conjunto (ex.: library/canine-0-9/base_basic_pbr.glb);
+    TARGET e o modelo do jogo, com o mesmo esqueleto (as juntas casam por nome).
+    O corpo assenta pela malha real, o pescoco chega ao chao quando o clip pasta
+    e `:gait` retima as patas ao padrao pedido (uma pace da biblioteca vira um
+    passo ou um trote a serio). Só precisa de numpy.
+    """
+    from . import fauna_library
+
+    specs = [item.strip() for item in clip_spec.split(",") if item.strip()]
+    if not specs:
+        raise click.ClickException("--clips vazio: usa `all` ou `id=Nome[:gait],…`")
+    gains = dict(
+        (joint, float(k))
+        for joint, _, k in (item.partition("=") for item in gain.split(",") if item)
+    )
+    started = time.time()
+    fauna_library.import_clips(
+        source_path,
+        target_path,
+        output_path,
+        specs,
+        scale,
+        gains or None,
+        not no_fit_head,
+        replace,
+        not floating,
+    )
+    elapsed = time.time() - started
+    size_mb = output_path.stat().st_size / (1024 * 1024)
+    item_id = f"fauna-clips:{output_path.stem}"
+    emit_progress(item_id, TOOL_ANIMATOR3D, phase=f"{specs[0]} -> {output_path.name}")
+    emit_result(item_id, TOOL_ANIMATOR3D, STATUS_OK, output=str(output_path.resolve()), seconds=elapsed)
+    console.print(
+        f"[green]ok[/green] {output_path.name} ({size_mb:.1f} MB, {elapsed:.1f}s) — {len(specs)} clips"
+    )
 
 
 if __name__ == "__main__":

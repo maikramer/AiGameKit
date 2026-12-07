@@ -103,9 +103,11 @@ def prepare_wings(arm, *, four_wings):
     return [wing for wing, _ in planned]
 
 
-def stroke(t, motion, *, insect, hind):
+def stroke(t, motion, *, insect, hind, side=1):
     """Return shoulder lift/sweep and relative mid-wing bend/sweep, in radians."""
     phase = 2 * math.tau * t - (0.23 if hind else 0)
+    # The loaded downstroke occupies more of the cycle than the recovery.
+    phase += (0.13 if insect else 0.24) * math.cos(phase)
     beat, lag = math.sin(phase), math.cos(phase)
     if insect:
         if motion == "soar":
@@ -115,7 +117,7 @@ def stroke(t, motion, *, insect, hind):
         return -0.32 + 0.025 * math.sin(math.tau * t), 1.23, -0.11, 0.23
     if motion == "soar":
         bank = math.sin(math.tau * t)
-        return 0.025 + 0.14 * bank, 0.03, -0.065 * math.cos(math.tau * t), 0.04
+        return 0.09 + side * 0.15 * bank, 0.03, -0.065 * math.cos(math.tau * t), 0.04
     # The tip trails the shoulder at reversal. Sweep it aft during recovery
     # and extend it again for the downstroke.
     lift = 0.07 + 0.96 * beat

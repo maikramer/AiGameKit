@@ -1,0 +1,6101 @@
+{
+ "_comment": "Catalogo medido da biblioteca de animacao Hyper3D (colhida para o Vael a 2026-12-03). `label`/`note` foram postos a vista nas folhas overview.png; `facts` sao medidos por gait_report.py (phase LF RF LH RH em ciclos, lift/h em comprimentos de perna traseira) e `body` e a bacia em relacao ao repouso em qualquer esqueleto (pitch/roll/yaw em graus, pitch > 0 = focinho para cima; climb = subida da raiz) — nos peixes e lagartos (52 ossos) e o unico numero. Os GLB vivem fora do repo do Animator3D: `animator3d fauna-clips --library-dir <pasta>` aponte para eles.",
+ "missing": {
+  "canine": [
+   30,
+   31,
+   32,
+   33,
+   34,
+   35
+  ],
+  "fish": [
+   20,
+   21,
+   22
+  ]
+ },
+ "sets": {
+  "deer/rig": {
+   "family": "leanhooved",
+   "carrier": "veado",
+   "clips": {
+    "leanhooved_000000": {
+     "seconds": 2.667,
+     "label": "salto e rolar",
+     "note": "o corpo desce abaixo do repouso; não serve de marcha",
+     "facts": {
+      "phase": [
+       0.0,
+       0.01,
+       0.1,
+       0.1
+      ],
+      "lift": [
+       0.25,
+       0.91
+      ],
+      "h": [
+       0.81,
+       -0.27
+      ],
+      "head": [
+       0.61,
+       0.93
+      ],
+      "roll": 2,
+      "pitch": 31
+     },
+     "body": {
+      "pitch": [
+       -25.2,
+       37.2
+      ],
+      "roll": [
+       -0.3,
+       0.1
+      ],
+      "yaw": [
+       -0.0,
+       0.8
+      ],
+      "climb": [
+       -0.188,
+       0.203
+      ]
+     }
+    },
+    "leanhooved_000001": {
+     "seconds": 2.667,
+     "label": "galope aos saltos",
+     "note": "as quatro patas em fase (0 .81 .84 .88); o `Walk` antigo",
+     "facts": {
+      "phase": [
+       0.0,
+       0.81,
+       0.84,
+       0.88
+      ],
+      "lift": [
+       0.48,
+       0.08
+      ],
+      "h": [
+       0.9,
+       0.89
+      ],
+      "head": [
+       0.96,
+       0.99
+      ],
+      "roll": 0,
+      "pitch": 23
+     },
+     "body": {
+      "pitch": [
+       -1.2,
+       0.8
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.017,
+       -0.008
+      ]
+     }
+    },
+    "leanhooved_000002": {
+     "seconds": 1.4,
+     "label": "pata erguida",
+     "note": "a pata da frente erguida 69% do ciclo; o `Gallop` depois retimado",
+     "facts": {
+      "phase": [
+       0.0,
+       0.99,
+       0.14,
+       0.52
+      ],
+      "lift": [
+       1.61,
+       0.5
+      ],
+      "h": [
+       1.02,
+       0.43
+      ],
+      "head": [
+       0.4,
+       0.75
+      ],
+      "roll": 1,
+      "pitch": 18
+     },
+     "body": {
+      "pitch": [
+       -5.5,
+       14.3
+      ],
+      "roll": [
+       -0.1,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.4
+      ],
+      "climb": [
+       -0.084,
+       0.094
+      ]
+     }
+    },
+    "leanhooved_000003": {
+     "seconds": 4.633,
+     "label": "parado a respirar",
+     "note": "o `BreatheIdle` do veado",
+     "facts": {
+      "phase": [
+       0.0,
+       0.7,
+       0.65,
+       0.85
+      ],
+      "lift": [
+       0.0,
+       0.0
+      ],
+      "h": [
+       0.87,
+       0.83
+      ],
+      "head": [
+       0.96,
+       0.98
+      ],
+      "roll": 1,
+      "pitch": 21
+     },
+     "body": {
+      "pitch": [
+       -0.3,
+       0.3
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       0.2,
+       0.2
+      ],
+      "climb": [
+       -0.024,
+       -0.013
+      ]
+     }
+    },
+    "leanhooved_000004": {
+     "seconds": 2.0,
+     "label": "empinar e saltar",
+     "note": "o corpo desce abaixo do repouso",
+     "facts": {
+      "phase": [
+       0.0,
+       0.14,
+       0.18,
+       0.26
+      ],
+      "lift": [
+       0.43,
+       0.49
+      ],
+      "h": [
+       0.54,
+       -0.16
+      ],
+      "head": [
+       0.6,
+       0.78
+      ],
+      "roll": 1,
+      "pitch": 22
+     },
+     "body": {
+      "pitch": [
+       -5.5,
+       15.5
+      ],
+      "roll": [
+       -0.1,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.4
+      ],
+      "climb": [
+       -0.169,
+       0.095
+      ]
+     }
+    },
+    "leanhooved_000005": {
+     "seconds": 0.467,
+     "label": "pata erguida",
+     "note": "0,47 s; o `Run` do veado depois da retimagem para galope",
+     "facts": {
+      "phase": [
+       0.0,
+       0.28,
+       0.96,
+       0.24
+      ],
+      "lift": [
+       1.51,
+       0.5
+      ],
+      "h": [
+       1.02,
+       0.43
+      ],
+      "head": [
+       0.64,
+       0.84
+      ],
+      "roll": 1,
+      "pitch": 17
+     },
+     "body": {
+      "pitch": [
+       -5.4,
+       14.2
+      ],
+      "roll": [
+       -0.1,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.4
+      ],
+      "climb": [
+       -0.084,
+       0.094
+      ]
+     }
+    },
+    "leanhooved_000006": {
+     "seconds": 3.333,
+     "label": "empinar-se",
+     "note": "o `Rear` do veado",
+     "facts": {
+      "phase": [
+       0.0,
+       0.97,
+       0.0,
+       0.07
+      ],
+      "lift": [
+       1.17,
+       0.34
+      ],
+      "h": [
+       0.78,
+       0.19
+      ],
+      "head": [
+       0.82,
+       1.33
+      ],
+      "roll": 7,
+      "pitch": 75
+     },
+     "body": {
+      "pitch": [
+       -3.9,
+       56.9
+      ],
+      "roll": [
+       -1.9,
+       0.0
+      ],
+      "yaw": [
+       -3.8,
+       2.1
+      ],
+      "climb": [
+       -0.12,
+       0.018
+      ]
+     }
+    },
+    "leanhooved_000007": {
+     "seconds": 3.467,
+     "label": "parado",
+     "note": "o `Idle_2` do veado",
+     "facts": {
+      "phase": [
+       0.0,
+       0.04,
+       0.98,
+       0.92
+      ],
+      "lift": [
+       0.04,
+       0.01
+      ],
+      "h": [
+       0.92,
+       0.91
+      ],
+      "head": [
+       0.67,
+       0.91
+      ],
+      "roll": 3,
+      "pitch": 21
+     },
+     "body": {
+      "pitch": [
+       -4.0,
+       1.9
+      ],
+      "roll": [
+       -0.3,
+       0.4
+      ],
+      "yaw": [
+       -2.7,
+       3.1
+      ],
+      "climb": [
+       -0.013,
+       -0.002
+      ]
+     }
+    },
+    "leanhooved_000008": {
+     "seconds": 0.833,
+     "label": "passo",
+     "note": "0,83 s, ritmo de pace",
+     "facts": {
+      "phase": [
+       0.0,
+       0.77,
+       0.86,
+       0.48
+      ],
+      "lift": [
+       0.57,
+       0.24
+      ],
+      "h": [
+       0.81,
+       0.75
+      ],
+      "head": [
+       0.97,
+       1.0
+      ],
+      "roll": 1,
+      "pitch": 23
+     },
+     "body": {
+      "pitch": [
+       -1.2,
+       2.5
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.037,
+       -0.011
+      ]
+     }
+    },
+    "leanhooved_000009": {
+     "seconds": 1.0,
+     "label": "passo",
+     "note": "1,00 s, ritmo de pace",
+     "facts": {
+      "phase": [
+       0.0,
+       0.87,
+       0.98,
+       0.67
+      ],
+      "lift": [
+       0.17,
+       0.23
+      ],
+      "h": [
+       0.81,
+       0.75
+      ],
+      "head": [
+       0.92,
+       0.96
+      ],
+      "roll": 1,
+      "pitch": 23
+     },
+     "body": {
+      "pitch": [
+       -1.2,
+       2.4
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.037,
+       -0.011
+      ]
+     }
+    }
+   }
+  },
+  "deer/rig-b": {
+   "family": "leanhooved",
+   "carrier": "veado",
+   "clips": {
+    "leanhooved_000010": {
+     "seconds": 0.667,
+     "label": "corrida",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.69,
+       0.82,
+       0.36
+      ],
+      "lift": [
+       0.19,
+       0.23
+      ],
+      "h": [
+       0.8,
+       0.75
+      ],
+      "head": [
+       0.97,
+       1.0
+      ],
+      "roll": 1,
+      "pitch": 22
+     },
+     "body": {
+      "pitch": [
+       -1.3,
+       2.5
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.037,
+       -0.022
+      ]
+     }
+    },
+    "leanhooved_000011": {
+     "seconds": 1.4,
+     "label": "trote",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.73,
+       0.11,
+       0.64
+      ],
+      "lift": [
+       0.22,
+       0.19
+      ],
+      "h": [
+       0.92,
+       0.84
+      ],
+      "head": [
+       0.59,
+       0.72
+      ],
+      "roll": 1,
+      "pitch": 19
+     },
+     "body": {
+      "pitch": [
+       -4.2,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "leanhooved_000012": {
+     "seconds": 1.4,
+     "label": "trote",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.68,
+       0.89,
+       0.64
+      ],
+      "lift": [
+       0.14,
+       0.19
+      ],
+      "h": [
+       0.94,
+       0.84
+      ],
+      "head": [
+       0.54,
+       0.72
+      ],
+      "roll": 1,
+      "pitch": 20
+     },
+     "body": {
+      "pitch": [
+       -4.2,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "leanhooved_000013": {
+     "seconds": 1.067,
+     "label": "passo",
+     "note": "1,07 s, ritmo de pace",
+     "facts": {
+      "phase": [
+       0.0,
+       0.7,
+       0.01,
+       0.57
+      ],
+      "lift": [
+       0.14,
+       0.19
+      ],
+      "h": [
+       0.93,
+       0.84
+      ],
+      "head": [
+       0.45,
+       0.55
+      ],
+      "roll": 1,
+      "pitch": 9
+     },
+     "body": {
+      "pitch": [
+       -4.1,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "leanhooved_000014": {
+     "seconds": 5.033,
+     "label": "parado",
+     "note": "o `Idle_3` do veado",
+     "facts": {
+      "phase": [
+       0.0,
+       1.0,
+       0.99,
+       0.02
+      ],
+      "lift": [
+       0.02,
+       0.0
+      ],
+      "h": [
+       0.91,
+       0.89
+      ],
+      "head": [
+       0.94,
+       0.98
+      ],
+      "roll": 1,
+      "pitch": 21
+     },
+     "body": {
+      "pitch": [
+       -0.4,
+       1.0
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.017,
+       -0.011
+      ]
+     }
+    },
+    "leanhooved_000015": {
+     "seconds": 1.4,
+     "label": "passo",
+     "note": "o `Walk` do veado: pace (0 .73 .11 .64), retimado no publish",
+     "facts": {
+      "phase": [
+       0.0,
+       0.73,
+       0.11,
+       0.64
+      ],
+      "lift": [
+       0.22,
+       0.19
+      ],
+      "h": [
+       0.92,
+       0.84
+      ],
+      "head": [
+       0.85,
+       0.9
+      ],
+      "roll": 1,
+      "pitch": 19
+     },
+     "body": {
+      "pitch": [
+       -4.2,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "leanhooved_000016": {
+     "seconds": 1.4,
+     "label": "passo rápido",
+     "note": "o `WalkFast` do veado: pace, retimado no publish",
+     "facts": {
+      "phase": [
+       0.0,
+       0.72,
+       0.9,
+       0.67
+      ],
+      "lift": [
+       0.11,
+       0.19
+      ],
+      "h": [
+       0.91,
+       0.84
+      ],
+      "head": [
+       0.85,
+       0.92
+      ],
+      "roll": 1,
+      "pitch": 21
+     },
+     "body": {
+      "pitch": [
+       -4.2,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "leanhooved_000017": {
+     "seconds": 1.067,
+     "label": "passo",
+     "note": "o `Trot` do veado: pace (0 .69 .01 .57), retimado para trote",
+     "facts": {
+      "phase": [
+       0.0,
+       0.69,
+       0.01,
+       0.57
+      ],
+      "lift": [
+       0.14,
+       0.19
+      ],
+      "h": [
+       0.93,
+       0.84
+      ],
+      "head": [
+       0.85,
+       0.89
+      ],
+      "roll": 1,
+      "pitch": 18
+     },
+     "body": {
+      "pitch": [
+       -4.1,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    }
+   }
+  },
+  "boar/rig": {
+   "family": "heavyhooved",
+   "carrier": "javali",
+   "clips": {
+    "heavyhooved_000000": {
+     "seconds": 2.667,
+     "label": null,
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       1.0,
+       0.05,
+       0.06
+      ],
+      "lift": [
+       0.22,
+       0.79
+      ],
+      "h": [
+       0.92,
+       0.44
+      ],
+      "head": [
+       -1.4,
+       0.68
+      ],
+      "roll": 1,
+      "pitch": 4
+     },
+     "body": {
+      "pitch": [
+       -25.2,
+       37.2
+      ],
+      "roll": [
+       -0.1,
+       0.2
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.158,
+       0.171
+      ]
+     }
+    },
+    "heavyhooved_000001": {
+     "seconds": 2.667,
+     "label": "trote",
+     "note": "diagonais em fase (0 .56 .63 .04): o `Walk` do javali e do urso",
+     "facts": {
+      "phase": [
+       0.0,
+       0.56,
+       0.63,
+       0.04
+      ],
+      "lift": [
+       0.37,
+       0.08
+      ],
+      "h": [
+       0.95,
+       0.95
+      ],
+      "head": [
+       0.8,
+       1.02
+      ],
+      "roll": 1,
+      "pitch": -5
+     },
+     "body": {
+      "pitch": [
+       -1.2,
+       0.8
+      ],
+      "roll": [
+       0.1,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.2
+      ],
+      "climb": [
+       -0.014,
+       -0.007
+      ]
+     }
+    },
+    "heavyhooved_000002": {
+     "seconds": 1.4,
+     "label": "pata erguida",
+     "note": "a pata da frente erguida 31% do ciclo; o `Trot` antigo",
+     "facts": {
+      "phase": [
+       0.0,
+       0.1,
+       0.76,
+       0.98
+      ],
+      "lift": [
+       1.42,
+       0.38
+      ],
+      "h": [
+       1.01,
+       0.75
+      ],
+      "head": [
+       -1.32,
+       -0.12
+      ],
+      "roll": 1,
+      "pitch": -9
+     },
+     "body": {
+      "pitch": [
+       -5.5,
+       14.3
+      ],
+      "roll": [
+       0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.2
+      ],
+      "climb": [
+       -0.07,
+       0.079
+      ]
+     }
+    },
+    "heavyhooved_000003": {
+     "seconds": 4.633,
+     "label": "parado a respirar",
+     "note": "o `BreatheIdle`",
+     "facts": {
+      "phase": [
+       0.0,
+       0.93,
+       0.92,
+       0.87
+      ],
+      "lift": [
+       0.0,
+       0.0
+      ],
+      "h": [
+       0.94,
+       0.93
+      ],
+      "head": [
+       0.84,
+       0.99
+      ],
+      "roll": 1,
+      "pitch": -7
+     },
+     "body": {
+      "pitch": [
+       -0.3,
+       0.3
+      ],
+      "roll": [
+       0.1,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.2
+      ],
+      "climb": [
+       -0.02,
+       -0.011
+      ]
+     }
+    },
+    "heavyhooved_000004": {
+     "seconds": 2.0,
+     "label": "empinar e saltar",
+     "note": "o corpo desce abaixo do repouso",
+     "facts": {
+      "phase": [
+       0.0,
+       0.04,
+       0.12,
+       0.18
+      ],
+      "lift": [
+       1.03,
+       0.38
+      ],
+      "h": [
+       0.8,
+       0.49
+      ],
+      "head": [
+       -0.99,
+       -0.07
+      ],
+      "roll": 1,
+      "pitch": -5
+     },
+     "body": {
+      "pitch": [
+       -5.5,
+       15.5
+      ],
+      "roll": [
+       0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.2
+      ],
+      "climb": [
+       -0.143,
+       0.08
+      ]
+     }
+    },
+    "heavyhooved_000005": {
+     "seconds": 0.467,
+     "label": "pata erguida",
+     "note": "0,47 s; o `Run` do javali e do urso depois da retimagem",
+     "facts": {
+      "phase": [
+       0.0,
+       0.1,
+       0.93,
+       0.17
+      ],
+      "lift": [
+       1.5,
+       0.38
+      ],
+      "h": [
+       1.01,
+       0.75
+      ],
+      "head": [
+       -0.7,
+       0.15
+      ],
+      "roll": 1,
+      "pitch": -10
+     },
+     "body": {
+      "pitch": [
+       -5.4,
+       14.2
+      ],
+      "roll": [
+       0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.2
+      ],
+      "climb": [
+       -0.07,
+       0.079
+      ]
+     }
+    },
+    "heavyhooved_000006": {
+     "seconds": 3.333,
+     "label": "empinar-se",
+     "note": "o `Rear`: o urso ergue-se nas patas de trás",
+     "facts": {
+      "phase": [
+       0.0,
+       0.98,
+       0.0,
+       0.07
+      ],
+      "lift": [
+       1.19,
+       0.32
+      ],
+      "h": [
+       0.9,
+       0.64
+      ],
+      "head": [
+       0.03,
+       4.52
+      ],
+      "roll": 5,
+      "pitch": 47
+     },
+     "body": {
+      "pitch": [
+       -3.9,
+       56.9
+      ],
+      "roll": [
+       -2.8,
+       0.1
+      ],
+      "yaw": [
+       -3.0,
+       1.9
+      ],
+      "climb": [
+       -0.101,
+       0.015
+      ]
+     }
+    },
+    "heavyhooved_000007": {
+     "seconds": 3.467,
+     "label": "parado",
+     "note": "o `Idle_2`",
+     "facts": {
+      "phase": [
+       0.0,
+       0.11,
+       0.95,
+       0.95
+      ],
+      "lift": [
+       0.04,
+       0.05
+      ],
+      "h": [
+       0.97,
+       0.96
+      ],
+      "head": [
+       -0.13,
+       0.7
+      ],
+      "roll": 4,
+      "pitch": -7
+     },
+     "body": {
+      "pitch": [
+       -4.0,
+       1.9
+      ],
+      "roll": [
+       -1.0,
+       1.2
+      ],
+      "yaw": [
+       -2.6,
+       3.0
+      ],
+      "climb": [
+       -0.011,
+       -0.001
+      ]
+     }
+    },
+    "heavyhooved_000008": {
+     "seconds": 0.833,
+     "label": "galope aos saltos",
+     "note": "0,83 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.1,
+       0.07,
+       0.68
+      ],
+      "lift": [
+       0.8,
+       0.19
+      ],
+      "h": [
+       0.91,
+       0.89
+      ],
+      "head": [
+       0.91,
+       1.21
+      ],
+      "roll": 1,
+      "pitch": -5
+     },
+     "body": {
+      "pitch": [
+       -1.2,
+       2.5
+      ],
+      "roll": [
+       0.1,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.2
+      ],
+      "climb": [
+       -0.031,
+       -0.01
+      ]
+     }
+    },
+    "heavyhooved_000009": {
+     "seconds": 1.0,
+     "label": "passo",
+     "note": "1,00 s, ritmo de pace",
+     "facts": {
+      "phase": [
+       0.0,
+       0.99,
+       0.24,
+       0.9
+      ],
+      "lift": [
+       0.14,
+       0.18
+      ],
+      "h": [
+       0.92,
+       0.89
+      ],
+      "head": [
+       0.63,
+       0.89
+      ],
+      "roll": 1,
+      "pitch": -5
+     },
+     "body": {
+      "pitch": [
+       -1.2,
+       2.4
+      ],
+      "roll": [
+       0.1,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.2
+      ],
+      "climb": [
+       -0.031,
+       -0.01
+      ]
+     }
+    }
+   }
+  },
+  "library/heavyhooved-10-19": {
+   "family": "heavyhooved",
+   "carrier": "veado",
+   "clips": {
+    "heavyhooved_000010": {
+     "seconds": 0.667,
+     "label": "trote rápido",
+     "note": "0,67 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.69,
+       0.83,
+       0.36
+      ],
+      "lift": [
+       0.19,
+       0.24
+      ],
+      "h": [
+       0.8,
+       0.75
+      ],
+      "head": [
+       0.97,
+       1.0
+      ],
+      "roll": 1,
+      "pitch": 22
+     },
+     "body": {
+      "pitch": [
+       -1.3,
+       2.5
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.037,
+       -0.022
+      ]
+     }
+    },
+    "heavyhooved_000011": {
+     "seconds": 1.4,
+     "label": "passo",
+     "note": "variante",
+     "facts": {
+      "phase": [
+       0.0,
+       0.73,
+       0.11,
+       0.63
+      ],
+      "lift": [
+       0.23,
+       0.2
+      ],
+      "h": [
+       0.92,
+       0.84
+      ],
+      "head": [
+       0.59,
+       0.73
+      ],
+      "roll": 1,
+      "pitch": 19
+     },
+     "body": {
+      "pitch": [
+       -4.2,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "heavyhooved_000012": {
+     "seconds": 1.4,
+     "label": "passo",
+     "note": "variante",
+     "facts": {
+      "phase": [
+       0.0,
+       0.69,
+       0.9,
+       0.65
+      ],
+      "lift": [
+       0.15,
+       0.19
+      ],
+      "h": [
+       0.94,
+       0.84
+      ],
+      "head": [
+       0.55,
+       0.72
+      ],
+      "roll": 1,
+      "pitch": 20
+     },
+     "body": {
+      "pitch": [
+       -4.2,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "heavyhooved_000013": {
+     "seconds": 1.067,
+     "label": "trote",
+     "note": "variante",
+     "facts": {
+      "phase": [
+       0.0,
+       0.7,
+       0.02,
+       0.58
+      ],
+      "lift": [
+       0.15,
+       0.2
+      ],
+      "h": [
+       0.93,
+       0.84
+      ],
+      "head": [
+       0.46,
+       0.56
+      ],
+      "roll": 1,
+      "pitch": 9
+     },
+     "body": {
+      "pitch": [
+       -4.1,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "heavyhooved_000014": {
+     "seconds": 5.033,
+     "label": "parado",
+     "note": "5 s, quase imóvel",
+     "facts": {
+      "phase": [
+       0.0,
+       1.0,
+       0.99,
+       0.05
+      ],
+      "lift": [
+       0.02,
+       0.0
+      ],
+      "h": [
+       0.91,
+       0.89
+      ],
+      "head": [
+       0.94,
+       0.98
+      ],
+      "roll": 1,
+      "pitch": 21
+     },
+     "body": {
+      "pitch": [
+       -0.4,
+       1.0
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.017,
+       -0.011
+      ]
+     }
+    },
+    "heavyhooved_000015": {
+     "seconds": 1.4,
+     "label": "passo",
+     "note": "variante",
+     "facts": {
+      "phase": [
+       0.0,
+       0.73,
+       0.11,
+       0.63
+      ],
+      "lift": [
+       0.23,
+       0.2
+      ],
+      "h": [
+       0.92,
+       0.84
+      ],
+      "head": [
+       0.85,
+       0.9
+      ],
+      "roll": 1,
+      "pitch": 19
+     },
+     "body": {
+      "pitch": [
+       -4.2,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "heavyhooved_000016": {
+     "seconds": 1.4,
+     "label": "passo",
+     "note": "variante",
+     "facts": {
+      "phase": [
+       0.0,
+       0.73,
+       0.91,
+       0.68
+      ],
+      "lift": [
+       0.11,
+       0.19
+      ],
+      "h": [
+       0.91,
+       0.84
+      ],
+      "head": [
+       0.85,
+       0.92
+      ],
+      "roll": 1,
+      "pitch": 21
+     },
+     "body": {
+      "pitch": [
+       -4.2,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "heavyhooved_000017": {
+     "seconds": 1.067,
+     "label": "trote",
+     "note": "variante",
+     "facts": {
+      "phase": [
+       0.0,
+       0.7,
+       0.02,
+       0.58
+      ],
+      "lift": [
+       0.15,
+       0.2
+      ],
+      "h": [
+       0.93,
+       0.84
+      ],
+      "head": [
+       0.85,
+       0.89
+      ],
+      "roll": 1,
+      "pitch": 18
+     },
+     "body": {
+      "pitch": [
+       -4.1,
+       5.0
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       -0.024,
+       0.003
+      ]
+     }
+    },
+    "heavyhooved_000018": {
+     "seconds": 1.367,
+     "label": "passo",
+     "note": "com a cabeça a baixar",
+     "facts": {
+      "phase": [
+       0.0,
+       0.73,
+       0.96,
+       0.56
+      ],
+      "lift": [
+       0.22,
+       0.18
+      ],
+      "h": [
+       0.19,
+       0.01
+      ],
+      "head": [
+       0.5,
+       0.58
+      ],
+      "roll": 1,
+      "pitch": 15
+     },
+     "body": {
+      "pitch": [
+       -0.0,
+       2.1
+      ],
+      "roll": [
+       -2.1,
+       2.4
+      ],
+      "yaw": [
+       -0.1,
+       0.1
+      ],
+      "climb": [
+       -0.149,
+       -0.097
+      ]
+     }
+    },
+    "heavyhooved_000019": {
+     "seconds": 1.167,
+     "label": "pastar",
+     "note": "baixa a cabeça ao chão e ergue-a",
+     "facts": {
+      "phase": [
+       0.0,
+       0.17,
+       0.11,
+       0.28
+      ],
+      "lift": [
+       0.02,
+       0.11
+      ],
+      "h": [
+       0.91,
+       0.76
+      ],
+      "head": [
+       0.56,
+       0.83
+      ],
+      "roll": 1,
+      "pitch": 21
+     },
+     "body": {
+      "pitch": [
+       0.0,
+       1.1
+      ],
+      "roll": [
+       -0.0,
+       0.0
+      ],
+      "yaw": [
+       -0.0,
+       0.0
+      ],
+      "climb": [
+       -0.035,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "library/heavyhooved-20-25": {
+   "family": "heavyhooved",
+   "carrier": "veado",
+   "clips": {
+    "heavyhooved_000020": {
+     "seconds": 1.167,
+     "label": "morrer",
+     "note": "deita-se e rola para o lado",
+     "facts": {
+      "phase": [
+       0.0,
+       0.51,
+       0.78,
+       0.0
+      ],
+      "lift": [
+       0.11,
+       0.22
+      ],
+      "h": [
+       -3.08,
+       -4.86
+      ],
+      "head": [
+       -1.79,
+       -0.69
+      ],
+      "roll": 86,
+      "pitch": 26
+     },
+     "body": {
+      "pitch": [
+       -3.1,
+       2.5
+      ],
+      "roll": [
+       -2.8,
+       12.7
+      ],
+      "yaw": [
+       -100.3,
+       -0.6
+      ],
+      "climb": [
+       -0.867,
+       -0.013
+      ]
+     }
+    },
+    "heavyhooved_000021": {
+     "seconds": 0.7,
+     "label": "galope",
+     "note": "0,70 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.91,
+       0.67,
+       0.63
+      ],
+      "lift": [
+       0.16,
+       0.25
+      ],
+      "h": [
+       1.02,
+       0.17
+      ],
+      "head": [
+       0.5,
+       0.72
+      ],
+      "roll": 1,
+      "pitch": 24
+     },
+     "body": {
+      "pitch": [
+       -5.7,
+       6.7
+      ],
+      "roll": [
+       1.1,
+       1.2
+      ],
+      "yaw": [
+       -0.0,
+       0.2
+      ],
+      "climb": [
+       -0.122,
+       0.107
+      ]
+     }
+    },
+    "heavyhooved_000022": {
+     "seconds": 0.767,
+     "label": "trote rápido",
+     "note": "com a cabeça a virar",
+     "facts": {
+      "phase": [
+       0.0,
+       0.0,
+       0.5,
+       0.0
+      ],
+      "lift": [
+       0.02,
+       0.01
+      ],
+      "h": [
+       0.5,
+       0.02
+      ],
+      "head": [
+       0.67,
+       0.74
+      ],
+      "roll": 5,
+      "pitch": 20
+     },
+     "body": {
+      "pitch": [
+       0.1,
+       7.4
+      ],
+      "roll": [
+       -0.5,
+       -0.0
+      ],
+      "yaw": [
+       -4.4,
+       0.0
+      ],
+      "climb": [
+       -0.145,
+       -0.001
+      ]
+     }
+    },
+    "heavyhooved_000023": {
+     "seconds": 3.967,
+     "label": "parado à escuta",
+     "note": "4 s, a olhar em volta",
+     "facts": {
+      "phase": [
+       0.0,
+       0.46,
+       0.53,
+       0.49
+      ],
+      "lift": [
+       0.01,
+       0.03
+      ],
+      "h": [
+       0.97,
+       0.93
+      ],
+      "head": [
+       0.67,
+       0.68
+      ],
+      "roll": 0,
+      "pitch": 10
+     },
+     "body": {
+      "pitch": [
+       0.0,
+       0.0
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       0.0,
+       0.0
+      ],
+      "climb": [
+       -0.01,
+       -0.0
+      ]
+     }
+    },
+    "heavyhooved_000024": {
+     "seconds": 2.067,
+     "label": "deitar-se e levantar-se",
+     "note": "agacha, deita-se e ergue-se",
+     "facts": {
+      "phase": [
+       0.0,
+       0.02,
+       0.13,
+       0.1
+      ],
+      "lift": [
+       1.37,
+       1.5
+      ],
+      "h": [
+       1.75,
+       -1.02
+      ],
+      "head": [
+       -0.19,
+       0.4
+      ],
+      "roll": 1,
+      "pitch": 16
+     },
+     "body": {
+      "pitch": [
+       -25.7,
+       16.1
+      ],
+      "roll": [
+       0.0,
+       1.2
+      ],
+      "yaw": [
+       -0.3,
+       0.3
+      ],
+      "climb": [
+       -0.302,
+       0.473
+      ]
+     }
+    },
+    "heavyhooved_000025": {
+     "seconds": 3.2,
+     "label": "empinar-se e molhar as patas no ar",
+     "note": "a ameaça do urso, 3,2 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.98,
+       0.94,
+       0.03
+      ],
+      "lift": [
+       1.54,
+       0.19
+      ],
+      "h": [
+       1.0,
+       1.0
+      ],
+      "head": [
+       0.74,
+       1.81
+      ],
+      "roll": 3,
+      "pitch": 70
+     },
+     "body": {
+      "pitch": [
+       -0.8,
+       54.9
+      ],
+      "roll": [
+       -0.6,
+       0.0
+      ],
+      "yaw": [
+       -0.0,
+       1.3
+      ],
+      "climb": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  },
+  "library/canine-0-9": {
+   "family": "canine",
+   "carrier": "veado",
+   "clips": {
+    "canine_000000": {
+     "seconds": 1.967,
+     "label": "corrida",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.98,
+       0.47,
+       0.87
+      ],
+      "lift": [
+       0.12,
+       0.33
+      ],
+      "h": [
+       -0.22,
+       -0.62
+      ],
+      "head": [
+       0.23,
+       0.38
+      ],
+      "roll": 3,
+      "pitch": 17
+     },
+     "body": {
+      "pitch": [
+       -14.9,
+       24.0
+      ],
+      "roll": [
+       -6.6,
+       2.2
+      ],
+      "yaw": [
+       -0.8,
+       2.1
+      ],
+      "climb": [
+       -0.243,
+       -0.029
+      ]
+     }
+    },
+    "canine_000001": {
+     "seconds": 3.567,
+     "label": "parado",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.81,
+       0.98,
+       0.98
+      ],
+      "lift": [
+       0.01,
+       0.01
+      ],
+      "h": [
+       0.9,
+       0.81
+      ],
+      "head": [
+       0.97,
+       0.99
+      ],
+      "roll": 1,
+      "pitch": 21
+     },
+     "body": {
+      "pitch": [
+       -4.0,
+       -2.9
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       -0.1,
+       -0.0
+      ],
+      "climb": [
+       -0.029,
+       -0.001
+      ]
+     }
+    },
+    "canine_000002": {
+     "seconds": 0.767,
+     "label": "galope aos saltos",
+     "note": "0,77 s, em loop",
+     "facts": {
+      "phase": [
+       0.0,
+       0.01,
+       0.27,
+       0.55
+      ],
+      "lift": [
+       0.49,
+       0.67
+      ],
+      "h": [
+       0.14,
+       -1.0
+      ],
+      "head": [
+       0.57,
+       0.8
+      ],
+      "roll": 2,
+      "pitch": 23
+     },
+     "body": {
+      "pitch": [
+       -22.9,
+       61.1
+      ],
+      "roll": [
+       -1.1,
+       0.0
+      ],
+      "yaw": [
+       -0.3,
+       3.4
+      ],
+      "climb": [
+       -0.296,
+       -0.018
+      ]
+     }
+    },
+    "canine_000003": {
+     "seconds": 2.667,
+     "label": "sentar",
+     "note": "2,67 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.01,
+       0.04,
+       0.03
+      ],
+      "lift": [
+       0.77,
+       0.24
+      ],
+      "h": [
+       1.26,
+       0.76
+      ],
+      "head": [
+       0.91,
+       2.06
+      ],
+      "roll": 2,
+      "pitch": 64
+     },
+     "body": {
+      "pitch": [
+       -5.4,
+       53.6
+      ],
+      "roll": [
+       -0.4,
+       0.0
+      ],
+      "yaw": [
+       -0.1,
+       1.2
+      ],
+      "climb": [
+       -0.035,
+       0.072
+      ]
+     }
+    },
+    "canine_000004": {
+     "seconds": 0.9,
+     "label": "galope",
+     "note": "canter (0 .60 .56 .28); o `Trot` depois retimado",
+     "facts": {
+      "phase": [
+       0.0,
+       0.59,
+       0.55,
+       0.27
+      ],
+      "lift": [
+       0.17,
+       0.65
+      ],
+      "h": [
+       0.7,
+       0.18
+      ],
+      "head": [
+       0.89,
+       0.94
+      ],
+      "roll": 3,
+      "pitch": 24
+     },
+     "body": {
+      "pitch": [
+       -9.7,
+       -3.1
+      ],
+      "roll": [
+       -6.0,
+       0.0
+      ],
+      "yaw": [
+       -4.7,
+       -0.0
+      ],
+      "climb": [
+       -0.122,
+       -0.01
+      ]
+     }
+    },
+    "canine_000005": {
+     "seconds": 0.5,
+     "label": "trote rápido",
+     "note": "0,50 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.99,
+       0.93,
+       0.46
+      ],
+      "lift": [
+       1.13,
+       1.1
+      ],
+      "h": [
+       0.97,
+       0.61
+      ],
+      "head": [
+       1.01,
+       1.08
+      ],
+      "roll": 2,
+      "pitch": 25
+     },
+     "body": {
+      "pitch": [
+       -6.1,
+       -1.9
+      ],
+      "roll": [
+       -4.2,
+       4.3
+      ],
+      "yaw": [
+       -0.2,
+       0.2
+      ],
+      "climb": [
+       -0.058,
+       0.053
+      ]
+     }
+    },
+    "canine_000006": {
+     "seconds": 1.1,
+     "label": "passo lateral (pace)",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.72,
+       1.0,
+       0.44
+      ],
+      "lift": [
+       1.16,
+       0.37
+      ],
+      "h": [
+       0.79,
+       0.48
+      ],
+      "head": [
+       0.96,
+       1.02
+      ],
+      "roll": 5,
+      "pitch": 26
+     },
+     "body": {
+      "pitch": [
+       -9.9,
+       -1.6
+      ],
+      "roll": [
+       -6.0,
+       6.4
+      ],
+      "yaw": [
+       -4.7,
+       4.8
+      ],
+      "climb": [
+       -0.076,
+       -0.008
+      ]
+     }
+    },
+    "canine_000007": {
+     "seconds": 1.267,
+     "label": "passo lateral (pace)",
+     "note": "1,27 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.7,
+       0.94,
+       0.48
+      ],
+      "lift": [
+       0.15,
+       0.47
+      ],
+      "h": [
+       0.69,
+       0.46
+      ],
+      "head": [
+       0.95,
+       0.97
+      ],
+      "roll": 6,
+      "pitch": 25
+     },
+     "body": {
+      "pitch": [
+       -10.2,
+       -1.3
+      ],
+      "roll": [
+       -6.2,
+       6.4
+      ],
+      "yaw": [
+       -7.4,
+       4.8
+      ],
+      "climb": [
+       -0.081,
+       -0.013
+      ]
+     }
+    },
+    "canine_000008": {
+     "seconds": 2.333,
+     "label": "saltar e empinar-se",
+     "note": "2,33 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.26,
+       0.56,
+       0.15
+      ],
+      "lift": [
+       0.08,
+       0.2
+      ],
+      "h": [
+       0.84,
+       0.7
+      ],
+      "head": [
+       0.9,
+       0.95
+      ],
+      "roll": 3,
+      "pitch": 20
+     },
+     "body": {
+      "pitch": [
+       -2.5,
+       3.9
+      ],
+      "roll": [
+       -87.6,
+       2.2
+      ],
+      "yaw": [
+       -6.2,
+       2.5
+      ],
+      "climb": [
+       -0.045,
+       -0.004
+      ]
+     }
+    },
+    "canine_000009": {
+     "seconds": 14.667,
+     "label": "parado com um alongamento",
+     "note": "14,67 s, em loop",
+     "facts": {
+      "phase": [
+       0.0,
+       0.01,
+       0.02,
+       0.01
+      ],
+      "lift": [
+       0.49,
+       0.05
+      ],
+      "h": [
+       1.03,
+       0.82
+      ],
+      "head": [
+       0.13,
+       0.76
+      ],
+      "roll": 3,
+      "pitch": 20
+     },
+     "body": {
+      "pitch": [
+       -5.0,
+       5.9
+      ],
+      "roll": [
+       -4.3,
+       17.9
+      ],
+      "yaw": [
+       -2.9,
+       2.4
+      ],
+      "climb": [
+       -0.027,
+       0.026
+      ]
+     }
+    }
+   }
+  },
+  "library/canine-10-19": {
+   "family": "canine",
+   "carrier": "veado",
+   "clips": {
+    "canine_000010": {
+     "seconds": 13.0,
+     "label": "corrida com saltos",
+     "note": "13 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.01,
+       0.61,
+       0.11
+      ],
+      "lift": [
+       0.78,
+       0.97
+      ],
+      "h": [
+       0.03,
+       -1.94
+      ],
+      "head": [
+       0.36,
+       1.08
+      ],
+      "roll": 12,
+      "pitch": 48
+     },
+     "body": {
+      "pitch": [
+       -12.8,
+       56.3
+      ],
+      "roll": [
+       -5.7,
+       6.0
+      ],
+      "yaw": [
+       -12.5,
+       12.4
+      ],
+      "climb": [
+       -0.465,
+       0.29
+      ]
+     }
+    },
+    "canine_000011": {
+     "seconds": 1.0,
+     "label": "salto",
+     "note": "agacha, salta e aterra",
+     "facts": {
+      "phase": [
+       0.0,
+       0.31,
+       0.61,
+       0.61
+      ],
+      "lift": [
+       1.18,
+       0.08
+      ],
+      "h": [
+       -0.14,
+       -1.31
+      ],
+      "head": [
+       0.82,
+       0.91
+      ],
+      "roll": 1,
+      "pitch": 36
+     },
+     "body": {
+      "pitch": [
+       -2.5,
+       24.7
+      ],
+      "roll": [
+       -2.8,
+       2.3
+      ],
+      "yaw": [
+       0.3,
+       2.7
+      ],
+      "climb": [
+       -0.344,
+       -0.013
+      ]
+     }
+    },
+    "canine_000012": {
+     "seconds": 1.0,
+     "label": "salto",
+     "note": "variante",
+     "facts": {
+      "phase": [
+       0.0,
+       0.62,
+       0.2,
+       0.21
+      ],
+      "lift": [
+       1.22,
+       0.09
+      ],
+      "h": [
+       -0.14,
+       -1.31
+      ],
+      "head": [
+       0.81,
+       0.91
+      ],
+      "roll": 4,
+      "pitch": 36
+     },
+     "body": {
+      "pitch": [
+       -2.5,
+       24.7
+      ],
+      "roll": [
+       -1.4,
+       3.9
+      ],
+      "yaw": [
+       -2.5,
+       2.1
+      ],
+      "climb": [
+       -0.344,
+       -0.013
+      ]
+     }
+    },
+    "canine_000013": {
+     "seconds": 1.167,
+     "label": "parado",
+     "note": "com a cabeça a virar, 14,67 s (o `Idle_2_HeadLow`)",
+     "facts": {
+      "phase": [
+       0.0,
+       0.04,
+       0.54,
+       0.18
+      ],
+      "lift": [
+       0.06,
+       0.02
+      ],
+      "h": [
+       0.79,
+       0.66
+      ],
+      "head": [
+       0.49,
+       0.72
+      ],
+      "roll": 1,
+      "pitch": 20
+     },
+     "body": {
+      "pitch": [
+       -4.0,
+       -2.1
+      ],
+      "roll": [
+       2.0,
+       28.5
+      ],
+      "yaw": [
+       2.1,
+       3.4
+      ],
+      "climb": [
+       -0.051,
+       -0.013
+      ]
+     }
+    },
+    "canine_000014": {
+     "seconds": 10.0,
+     "label": "passo",
+     "note": "10 s, em loop",
+     "facts": {
+      "phase": [
+       0.0,
+       0.03,
+       0.4,
+       0.11
+      ],
+      "lift": [
+       0.21,
+       0.12
+      ],
+      "h": [
+       -0.01,
+       -0.9
+      ],
+      "head": [
+       0.46,
+       0.69
+      ],
+      "roll": 5,
+      "pitch": 36
+     },
+     "body": {
+      "pitch": [
+       9.5,
+       23.0
+      ],
+      "roll": [
+       30.7,
+       54.2
+      ],
+      "yaw": [
+       -13.9,
+       -1.4
+      ],
+      "climb": [
+       -0.284,
+       -0.098
+      ]
+     }
+    },
+    "canine_000015": {
+     "seconds": 1.0,
+     "label": "rolar",
+     "note": "vira-se de costas e torna a erguer-se",
+     "facts": {
+      "phase": [
+       0.0,
+       0.05,
+       0.87,
+       0.68
+      ],
+      "lift": [
+       1.52,
+       0.42
+      ],
+      "h": [
+       -0.91,
+       -1.88
+      ],
+      "head": [
+       -0.05,
+       0.57
+      ],
+      "roll": 4,
+      "pitch": 38
+     },
+     "body": {
+      "pitch": [
+       3.3,
+       30.4
+      ],
+      "roll": [
+       -0.9,
+       43.7
+      ],
+      "yaw": [
+       -12.8,
+       5.7
+      ],
+      "climb": [
+       -0.429,
+       -0.112
+      ]
+     }
+    },
+    "canine_000016": {
+     "seconds": 2.0,
+     "label": "morrer",
+     "note": "tropeça e cai de lado",
+     "facts": {
+      "phase": [
+       0.0,
+       0.0,
+       0.12,
+       0.08
+      ],
+      "lift": [
+       1.05,
+       1.7
+      ],
+      "h": [
+       -1.12,
+       -4.82
+      ],
+      "head": [
+       -1.37,
+       -0.24
+      ],
+      "roll": 81,
+      "pitch": 63
+     },
+     "body": {
+      "pitch": [
+       -78.8,
+       24.3
+      ],
+      "roll": [
+       1.2,
+       16.2
+      ],
+      "yaw": [
+       -85.9,
+       6.8
+      ],
+      "climb": [
+       -0.867,
+       0.734
+      ]
+     }
+    },
+    "canine_000017": {
+     "seconds": 6.433,
+     "label": "comer do chão",
+     "note": "6,4 s, a mordiscar o chão",
+     "facts": {
+      "phase": [
+       0.0,
+       0.89,
+       0.03,
+       0.05
+      ],
+      "lift": [
+       0.07,
+       0.06
+      ],
+      "h": [
+       0.44,
+       0.04
+      ],
+      "head": [
+       -0.28,
+       0.15
+      ],
+      "roll": 1,
+      "pitch": 20
+     },
+     "body": {
+      "pitch": [
+       -4.3,
+       1.2
+      ],
+      "roll": [
+       0.4,
+       10.7
+      ],
+      "yaw": [
+       2.0,
+       2.9
+      ],
+      "climb": [
+       -0.144,
+       -0.013
+      ]
+     }
+    },
+    "canine_000018": {
+     "seconds": 0.633,
+     "label": "morrer",
+     "note": "0,63 s, cai de costas",
+     "facts": {
+      "phase": [
+       0.0,
+       0.64,
+       0.69,
+       0.73
+      ],
+      "lift": [
+       0.68,
+       0.25
+      ],
+      "h": [
+       -3.11,
+       -4.91
+      ],
+      "head": [
+       -1.17,
+       -0.19
+      ],
+      "roll": 77,
+      "pitch": 33
+     },
+     "body": {
+      "pitch": [
+       -2.5,
+       6.8
+      ],
+      "roll": [
+       -1.4,
+       12.1
+      ],
+      "yaw": [
+       0.8,
+       78.9
+      ],
+      "climb": [
+       -0.88,
+       -0.013
+      ]
+     }
+    },
+    "canine_000019": {
+     "seconds": 6.2,
+     "label": "farejar o chão",
+     "note": "6,2 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.45,
+       0.96,
+       0.97
+      ],
+      "lift": [
+       0.09,
+       0.05
+      ],
+      "h": [
+       0.54,
+       0.27
+      ],
+      "head": [
+       -0.22,
+       0.37
+      ],
+      "roll": 1,
+      "pitch": 20
+     },
+     "body": {
+      "pitch": [
+       -3.6,
+       4.1
+      ],
+      "roll": [
+       0.6,
+       9.3
+      ],
+      "yaw": [
+       1.3,
+       2.1
+      ],
+      "climb": [
+       -0.109,
+       -0.013
+      ]
+     }
+    }
+   }
+  },
+  "library/canine-20-29": {
+   "family": "canine",
+   "carrier": "veado",
+   "clips": {
+    "canine_000020": {
+     "seconds": 0.867,
+     "label": "galope",
+     "note": "0,87 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.02,
+       0.06,
+       0.06
+      ],
+      "lift": [
+       2.93,
+       2.59
+      ],
+      "h": [
+       6.56,
+       -2.13
+      ],
+      "head": [
+       0.26,
+       2.53
+      ],
+      "roll": 8,
+      "pitch": 49
+     },
+     "body": {
+      "pitch": [
+       -34.0,
+       37.4
+      ],
+      "roll": [
+       -5.0,
+       5.0
+      ],
+      "yaw": [
+       -5.4,
+       8.6
+      ],
+      "climb": [
+       -0.452,
+       2.375
+      ]
+     }
+    },
+    "canine_000021": {
+     "seconds": 3.967,
+     "label": "espreita",
+     "note": "passo colado ao chão, 4 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.55,
+       0.48,
+       0.15
+      ],
+      "lift": [
+       0.37,
+       0.35
+      ],
+      "h": [
+       -1.16,
+       -1.31
+      ],
+      "head": [
+       -0.0,
+       0.07
+      ],
+      "roll": 7,
+      "pitch": 12
+     },
+     "body": {
+      "pitch": [
+       -10.7,
+       -3.6
+      ],
+      "roll": [
+       -6.7,
+       6.5
+      ],
+      "yaw": [
+       -7.2,
+       7.7
+      ],
+      "climb": [
+       -0.343,
+       -0.3
+      ]
+     }
+    },
+    "canine_000022": {
+     "seconds": 1.0,
+     "label": "trote",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.6,
+       0.06,
+       1.0
+      ],
+      "lift": [
+       0.44,
+       1.28
+      ],
+      "h": [
+       -8.12,
+       -8.17
+      ],
+      "head": [
+       -1.45,
+       -1.37
+      ],
+      "roll": 11,
+      "pitch": 25
+     },
+     "body": {
+      "pitch": [
+       -2.2,
+       9.0
+      ],
+      "roll": [
+       -2.9,
+       2.4
+      ],
+      "yaw": [
+       -10.9,
+       9.2
+      ],
+      "climb": [
+       -1.362,
+       -1.335
+      ]
+     }
+    },
+    "canine_000023": {
+     "seconds": 0.633,
+     "label": "galope",
+     "note": "0,63 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.48,
+       0.06,
+       0.91
+      ],
+      "lift": [
+       0.42,
+       0.41
+      ],
+      "h": [
+       0.45,
+       -0.23
+      ],
+      "head": [
+       0.45,
+       0.61
+      ],
+      "roll": 7,
+      "pitch": 14
+     },
+     "body": {
+      "pitch": [
+       -5.0,
+       0.1
+      ],
+      "roll": [
+       -4.2,
+       4.0
+      ],
+      "yaw": [
+       -7.0,
+       6.8
+      ],
+      "climb": [
+       -0.182,
+       0.02
+      ]
+     }
+    },
+    "canine_000024": {
+     "seconds": 1.167,
+     "label": "trote",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.66,
+       0.59,
+       0.3
+      ],
+      "lift": [
+       0.25,
+       0.24
+      ],
+      "h": [
+       0.95,
+       0.79
+      ],
+      "head": [
+       0.75,
+       0.82
+      ],
+      "roll": 7,
+      "pitch": 18
+     },
+     "body": {
+      "pitch": [
+       -1.7,
+       6.3
+      ],
+      "roll": [
+       -43.9,
+       15.7
+      ],
+      "yaw": [
+       -8.1,
+       7.5
+      ],
+      "climb": [
+       -0.032,
+       0.015
+      ]
+     }
+    },
+    "canine_000025": {
+     "seconds": 2.0,
+     "label": "galope",
+     "note": "canter, 0,97 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.46,
+       0.47,
+       0.79
+      ],
+      "lift": [
+       0.57,
+       0.34
+      ],
+      "h": [
+       0.92,
+       0.72
+      ],
+      "head": [
+       0.51,
+       0.57
+      ],
+      "roll": 9,
+      "pitch": 11
+     },
+     "body": {
+      "pitch": [
+       19.4,
+       26.8
+      ],
+      "roll": [
+       -3.6,
+       2.9
+      ],
+      "yaw": [
+       -7.0,
+       8.6
+      ],
+      "climb": [
+       -0.042,
+       0.024
+      ]
+     }
+    },
+    "canine_000026": {
+     "seconds": 19.167,
+     "label": "deitado a olhar em volta",
+     "note": "19 s, em loop",
+     "facts": {
+      "phase": [
+       0.0,
+       0.09,
+       0.41,
+       0.77
+      ],
+      "lift": [
+       0.02,
+       0.0
+      ],
+      "h": [
+       -4.61,
+       -4.61
+      ],
+      "head": [
+       -0.34,
+       -0.19
+      ],
+      "roll": 72,
+      "pitch": 32
+     },
+     "body": {
+      "pitch": [
+       -6.3,
+       -6.0
+      ],
+      "roll": [
+       -7.0,
+       -6.1
+      ],
+      "yaw": [
+       72.6,
+       72.7
+      ],
+      "climb": [
+       -0.834,
+       -0.834
+      ]
+     }
+    },
+    "canine_000027": {
+     "seconds": 2.333,
+     "label": "levantar-se",
+     "note": "de deitado para de pé",
+     "facts": {
+      "phase": [
+       0.0,
+       0.51,
+       0.5,
+       0.6
+      ],
+      "lift": [
+       0.27,
+       0.29
+      ],
+      "h": [
+       -4.58,
+       -4.61
+      ],
+      "head": [
+       -0.2,
+       0.43
+      ],
+      "roll": 75,
+      "pitch": 63
+     },
+     "body": {
+      "pitch": [
+       -6.3,
+       77.3
+      ],
+      "roll": [
+       -29.0,
+       -1.9
+      ],
+      "yaw": [
+       6.0,
+       76.0
+      ],
+      "climb": [
+       -0.834,
+       -0.828
+      ]
+     }
+    },
+    "canine_000028": {
+     "seconds": 2.7,
+     "label": "deitado, a erguer e baixar a cabeça",
+     "note": "2,7 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.92,
+       0.54,
+       0.04
+      ],
+      "lift": [
+       0.04,
+       0.0
+      ],
+      "h": [
+       -4.61,
+       -4.61
+      ],
+      "head": [
+       -0.54,
+       -0.36
+      ],
+      "roll": 72,
+      "pitch": 28
+     },
+     "body": {
+      "pitch": [
+       -6.3,
+       -6.3
+      ],
+      "roll": [
+       -6.1,
+       -6.1
+      ],
+      "yaw": [
+       72.7,
+       72.7
+      ],
+      "climb": [
+       -0.834,
+       -0.834
+      ]
+     }
+    },
+    "canine_000029": {
+     "seconds": 1.567,
+     "label": "sentar e levantar-se",
+     "note": "1,57 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.97,
+       0.33,
+       0.41
+      ],
+      "lift": [
+       0.19,
+       0.14
+      ],
+      "h": [
+       -1.89,
+       -4.57
+      ],
+      "head": [
+       0.79,
+       0.9
+      ],
+      "roll": 2,
+      "pitch": 63
+     },
+     "body": {
+      "pitch": [
+       -2.4,
+       78.4
+      ],
+      "roll": [
+       -2.0,
+       1.9
+      ],
+      "yaw": [
+       2.1,
+       10.4
+      ],
+      "climb": [
+       -0.828,
+       -0.014
+      ]
+     }
+    }
+   }
+  },
+  "library/rodentia-0-9": {
+   "family": "rodentia",
+   "carrier": "veado",
+   "clips": {
+    "rodentia_000000": {
+     "seconds": 2.6,
+     "label": "empinar-se em alerta",
+     "note": "2,6 s",
+     "facts": {
+      "phase": [
+       0.0,
+       1.0,
+       0.88,
+       0.55
+      ],
+      "lift": [
+       0.11,
+       0.36
+      ],
+      "h": [
+       -1.76,
+       -2.6
+      ],
+      "head": [
+       0.35,
+       0.44
+      ],
+      "roll": 1,
+      "pitch": 26
+     },
+     "body": {
+      "pitch": [
+       10.2,
+       34.3
+      ],
+      "roll": [
+       -0.3,
+       -0.1
+      ],
+      "yaw": [
+       0.2,
+       0.7
+      ],
+      "climb": [
+       -0.516,
+       -0.153
+      ]
+     }
+    },
+    "rodentia_000001": {
+     "seconds": 2.633,
+     "label": "sentar em alerta",
+     "note": "2,63 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.01,
+       0.85,
+       0.02
+      ],
+      "lift": [
+       0.64,
+       0.95
+      ],
+      "h": [
+       -3.52,
+       -3.72
+      ],
+      "head": [
+       0.35,
+       0.94
+      ],
+      "roll": 8,
+      "pitch": 60
+     },
+     "body": {
+      "pitch": [
+       34.3,
+       58.2
+      ],
+      "roll": [
+       -0.3,
+       4.0
+      ],
+      "yaw": [
+       0.7,
+       4.5
+      ],
+      "climb": [
+       -0.677,
+       -0.508
+      ]
+     }
+    },
+    "rodentia_000002": {
+     "seconds": 0.533,
+     "label": "salto",
+     "note": "0,53 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.02,
+       0.09,
+       0.08
+      ],
+      "lift": [
+       0.97,
+       1.36
+      ],
+      "h": [
+       1.33,
+       -0.52
+      ],
+      "head": [
+       0.56,
+       1.14
+      ],
+      "roll": 1,
+      "pitch": 28
+     },
+     "body": {
+      "pitch": [
+       -35.2,
+       1.7
+      ],
+      "roll": [
+       -0.0,
+       0.0
+      ],
+      "yaw": [
+       -0.7,
+       0.0
+      ],
+      "climb": [
+       -0.215,
+       0.301
+      ]
+     }
+    },
+    "rodentia_000003": {
+     "seconds": 3.467,
+     "label": "ficar de pé",
+     "note": "3,47 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.02,
+       0.99,
+       0.02
+      ],
+      "lift": [
+       2.28,
+       0.26
+      ],
+      "h": [
+       1.35,
+       -0.25
+      ],
+      "head": [
+       0.6,
+       2.13
+      ],
+      "roll": 6,
+      "pitch": 78
+     },
+     "body": {
+      "pitch": [
+       15.5,
+       40.1
+      ],
+      "roll": [
+       -0.4,
+       7.2
+      ],
+      "yaw": [
+       0.3,
+       2.7
+      ],
+      "climb": [
+       -0.179,
+       0.098
+      ]
+     }
+    },
+    "rodentia_000004": {
+     "seconds": 7.1,
+     "label": "parado a farejar o ar",
+     "note": "7,1 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.0,
+       0.51,
+       0.51
+      ],
+      "lift": [
+       0.13,
+       0.01
+      ],
+      "h": [
+       -0.09,
+       -0.12
+      ],
+      "head": [
+       0.62,
+       0.91
+      ],
+      "roll": 1,
+      "pitch": 35
+     },
+     "body": {
+      "pitch": [
+       10.2,
+       10.2
+      ],
+      "roll": [
+       -0.1,
+       -0.1
+      ],
+      "yaw": [
+       0.2,
+       0.2
+      ],
+      "climb": [
+       -0.161,
+       -0.153
+      ]
+     }
+    },
+    "rodentia_000005": {
+     "seconds": 0.767,
+     "label": "trote rápido",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.16,
+       0.12,
+       0.17
+      ],
+      "lift": [
+       1.6,
+       1.08
+      ],
+      "h": [
+       1.81,
+       -0.07
+      ],
+      "head": [
+       0.62,
+       1.02
+      ],
+      "roll": 4,
+      "pitch": 16
+     },
+     "body": {
+      "pitch": [
+       -16.4,
+       10.2
+      ],
+      "roll": [
+       -5.8,
+       5.8
+      ],
+      "yaw": [
+       -4.1,
+       4.0
+      ],
+      "climb": [
+       -0.153,
+       0.183
+      ]
+     }
+    },
+    "rodentia_000006": {
+     "seconds": 1.2,
+     "label": "passo",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.03,
+       0.02,
+       1.0
+      ],
+      "lift": [
+       0.4,
+       0.49
+      ],
+      "h": [
+       1.71,
+       -0.07
+      ],
+      "head": [
+       0.62,
+       1.02
+      ],
+      "roll": 4,
+      "pitch": 20
+     },
+     "body": {
+      "pitch": [
+       -16.4,
+       10.2
+      ],
+      "roll": [
+       -5.8,
+       5.9
+      ],
+      "yaw": [
+       -4.4,
+       4.1
+      ],
+      "climb": [
+       -0.153,
+       0.184
+      ]
+     }
+    },
+    "rodentia_000007": {
+     "seconds": 0.533,
+     "label": "galope aos saltos",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.51,
+       0.72,
+       0.59
+      ],
+      "lift": [
+       0.43,
+       0.68
+      ],
+      "h": [
+       2.17,
+       2.08
+      ],
+      "head": [
+       1.07,
+       1.1
+      ],
+      "roll": 4,
+      "pitch": 15
+     },
+     "body": {
+      "pitch": [
+       -16.4,
+       -10.6
+      ],
+      "roll": [
+       -5.9,
+       5.9
+      ],
+      "yaw": [
+       -4.1,
+       4.0
+      ],
+      "climb": [
+       0.155,
+       0.184
+      ]
+     }
+    },
+    "rodentia_000008": {
+     "seconds": 1.8,
+     "label": "parado",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "lift": [
+       0.0,
+       0.01
+      ],
+      "h": [
+       -0.09,
+       -0.12
+      ],
+      "head": [
+       0.62,
+       0.62
+      ],
+      "roll": 1,
+      "pitch": 17
+     },
+     "body": {
+      "pitch": [
+       10.2,
+       10.2
+      ],
+      "roll": [
+       -0.1,
+       -0.1
+      ],
+      "yaw": [
+       0.2,
+       0.2
+      ],
+      "climb": [
+       -0.161,
+       -0.153
+      ]
+     }
+    },
+    "rodentia_000009": {
+     "seconds": 0.6,
+     "label": "parado, acocorado",
+     "note": "o `Freeze` do rato",
+     "facts": {
+      "phase": [
+       0.0,
+       0.45,
+       0.46,
+       0.46
+      ],
+      "lift": [
+       0.0,
+       0.0
+      ],
+      "h": [
+       -2.57,
+       -2.6
+      ],
+      "head": [
+       0.35,
+       0.36
+      ],
+      "roll": 1,
+      "pitch": 26
+     },
+     "body": {
+      "pitch": [
+       34.3,
+       34.3
+      ],
+      "roll": [
+       -0.3,
+       -0.3
+      ],
+      "yaw": [
+       0.7,
+       0.7
+      ],
+      "climb": [
+       -0.516,
+       -0.508
+      ]
+     }
+    }
+   }
+  },
+  "library/rodentia-10-19": {
+   "family": "rodentia",
+   "carrier": "veado",
+   "clips": {
+    "rodentia_000010": {
+     "seconds": 1.133,
+     "label": "morrer",
+     "note": "cai de costas",
+     "facts": {
+      "phase": [
+       0.0,
+       0.1,
+       0.47,
+       0.02
+      ],
+      "lift": [
+       1.13,
+       0.22
+      ],
+      "h": [
+       -1.47,
+       -3.0
+      ],
+      "head": [
+       -1.05,
+       -0.02
+      ],
+      "roll": 71,
+      "pitch": 40
+     },
+     "body": {
+      "pitch": [
+       4.3,
+       73.6
+      ],
+      "roll": [
+       -29.5,
+       -4.7
+      ],
+      "yaw": [
+       -21.7,
+       27.3
+      ],
+      "climb": [
+       -0.593,
+       0.103
+      ]
+     }
+    },
+    "rodentia_000011": {
+     "seconds": 2.2,
+     "label": "parado",
+     "note": "2,2 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.95,
+       0.03,
+       0.03
+      ],
+      "lift": [
+       0.32,
+       0.11
+      ],
+      "h": [
+       1.78,
+       1.0
+      ],
+      "head": [
+       0.64,
+       0.79
+      ],
+      "roll": 1,
+      "pitch": 19
+     },
+     "body": {
+      "pitch": [
+       -14.1,
+       0.0
+      ],
+      "roll": [
+       -0.2,
+       -0.0
+      ],
+      "yaw": [
+       -0.2,
+       0.0
+      ],
+      "climb": [
+       0.0,
+       0.164
+      ]
+     }
+    },
+    "rodentia_000012": {
+     "seconds": 7.667,
+     "label": "de pé a esgaravatar",
+     "note": "7,67 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.95,
+       0.46,
+       0.4
+      ],
+      "lift": [
+       1.19,
+       0.15
+      ],
+      "h": [
+       -0.71,
+       -0.87
+      ],
+      "head": [
+       0.95,
+       1.64
+      ],
+      "roll": 2,
+      "pitch": 65
+     },
+     "body": {
+      "pitch": [
+       -0.0,
+       43.3
+      ],
+      "roll": [
+       0.1,
+       0.5
+      ],
+      "yaw": [
+       0.0,
+       0.6
+      ],
+      "climb": [
+       -0.278,
+       -0.0
+      ]
+     }
+    },
+    "rodentia_000013": {
+     "seconds": 6.133,
+     "label": "empinar-se",
+     "note": "6,13 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.99,
+       0.02,
+       0.04
+      ],
+      "lift": [
+       0.81,
+       0.15
+      ],
+      "h": [
+       0.03,
+       -0.74
+      ],
+      "head": [
+       0.94,
+       1.8
+      ],
+      "roll": 2,
+      "pitch": 67
+     },
+     "body": {
+      "pitch": [
+       -0.0,
+       41.0
+      ],
+      "roll": [
+       -6.5,
+       0.9
+      ],
+      "yaw": [
+       0.0,
+       5.8
+      ],
+      "climb": [
+       -0.259,
+       0.0
+      ]
+     }
+    },
+    "rodentia_000014": {
+     "seconds": 1.867,
+     "label": "saltos",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       1.0,
+       0.04,
+       0.04
+      ],
+      "lift": [
+       3.78,
+       4.68
+      ],
+      "h": [
+       13.69,
+       -0.56
+      ],
+      "head": [
+       0.28,
+       3.95
+      ],
+      "roll": 17,
+      "pitch": 46
+     },
+     "body": {
+      "pitch": [
+       -65.5,
+       37.8
+      ],
+      "roll": [
+       -12.2,
+       7.6
+      ],
+      "yaw": [
+       -42.0,
+       -10.1
+      ],
+      "climb": [
+       -0.234,
+       4.152
+      ]
+     }
+    },
+    "rodentia_000015": {
+     "seconds": 1.8,
+     "label": "cambalhota",
+     "note": "vira-se de costas",
+     "facts": {
+      "phase": [
+       0.0,
+       0.98,
+       0.99,
+       1.0
+      ],
+      "lift": [
+       1.74,
+       1.85
+      ],
+      "h": [
+       3.92,
+       1.06
+      ],
+      "head": [
+       0.33,
+       0.83
+      ],
+      "roll": 32,
+      "pitch": 10
+     },
+     "body": {
+      "pitch": [
+       -31.6,
+       55.4
+      ],
+      "roll": [
+       -60.8,
+       66.9
+      ],
+      "yaw": [
+       -37.3,
+       29.1
+      ],
+      "climb": [
+       0.003,
+       0.941
+      ]
+     }
+    },
+    "rodentia_000016": {
+     "seconds": 0.6,
+     "label": "salto",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.01,
+       0.04,
+       0.05
+      ],
+      "lift": [
+       1.34,
+       1.79
+      ],
+      "h": [
+       3.95,
+       1.0
+      ],
+      "head": [
+       1.32,
+       2.0
+      ],
+      "roll": 16,
+      "pitch": 38
+     },
+     "body": {
+      "pitch": [
+       -16.5,
+       14.7
+      ],
+      "roll": [
+       -3.2,
+       5.9
+      ],
+      "yaw": [
+       -16.6,
+       -15.5
+      ],
+      "climb": [
+       -0.001,
+       0.865
+      ]
+     }
+    },
+    "rodentia_000017": {
+     "seconds": 1.0,
+     "label": "erguer-se e investir",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.8,
+       0.26,
+       0.27
+      ],
+      "lift": [
+       0.4,
+       0.2
+      ],
+      "h": [
+       1.4,
+       1.0
+      ],
+      "head": [
+       -0.09,
+       0.47
+      ],
+      "roll": 18,
+      "pitch": 19
+     },
+     "body": {
+      "pitch": [
+       -27.6,
+       -0.0
+      ],
+      "roll": [
+       -6.4,
+       0.9
+      ],
+      "yaw": [
+       -20.2,
+       -0.0
+      ],
+      "climb": [
+       0.0,
+       0.222
+      ]
+     }
+    },
+    "rodentia_000018": {
+     "seconds": 1.767,
+     "label": "meia-volta",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.91,
+       0.0,
+       0.06
+      ],
+      "lift": [
+       1.07,
+       0.6
+      ],
+      "h": [
+       2.29,
+       0.59
+      ],
+      "head": [
+       0.36,
+       0.77
+      ],
+      "roll": 32,
+      "pitch": 20
+     },
+     "body": {
+      "pitch": [
+       -26.0,
+       8.2
+      ],
+      "roll": [
+       -0.3,
+       70.9
+      ],
+      "yaw": [
+       -16.7,
+       44.5
+      ],
+      "climb": [
+       -0.071,
+       0.627
+      ]
+     }
+    },
+    "rodentia_000019": {
+     "seconds": 1.167,
+     "label": "corrida",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.05,
+       0.67,
+       0.68
+      ],
+      "lift": [
+       0.4,
+       0.58
+      ],
+      "h": [
+       2.74,
+       1.44
+      ],
+      "head": [
+       0.66,
+       0.98
+      ],
+      "roll": 26,
+      "pitch": 21
+     },
+     "body": {
+      "pitch": [
+       -19.7,
+       14.3
+      ],
+      "roll": [
+       -12.2,
+       15.9
+      ],
+      "yaw": [
+       -27.4,
+       -14.2
+      ],
+      "climb": [
+       0.065,
+       0.566
+      ]
+     }
+    }
+   }
+  },
+  "library/rodentia-20-29": {
+   "family": "rodentia",
+   "carrier": "veado",
+   "clips": {
+    "rodentia_000020": {
+     "seconds": 3.667,
+     "label": "corrida",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.99,
+       0.05,
+       0.04
+      ],
+      "lift": [
+       3.04,
+       2.86
+      ],
+      "h": [
+       0.68,
+       -5.21
+      ],
+      "head": [
+       -1.89,
+       -0.4
+      ],
+      "roll": 33,
+      "pitch": 79
+     },
+     "body": {
+      "pitch": [
+       -67.9,
+       83.9
+      ],
+      "roll": [
+       -15.9,
+       11.6
+      ],
+      "yaw": [
+       -177.3,
+       179.7
+      ],
+      "climb": [
+       -0.947,
+       1.821
+      ]
+     }
+    },
+    "rodentia_000021": {
+     "seconds": 4.733,
+     "label": "de pé a molhar as patas",
+     "note": "4,73 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.02,
+       0.42,
+       0.92
+      ],
+      "lift": [
+       0.54,
+       0.98
+      ],
+      "h": [
+       -0.71,
+       -0.78
+      ],
+      "head": [
+       0.99,
+       1.35
+      ],
+      "roll": 18,
+      "pitch": 67
+     },
+     "body": {
+      "pitch": [
+       46.1,
+       59.3
+      ],
+      "roll": [
+       -18.5,
+       -0.7
+      ],
+      "yaw": [
+       2.4,
+       39.2
+      ],
+      "climb": [
+       -0.269,
+       -0.222
+      ]
+     }
+    },
+    "rodentia_000022": {
+     "seconds": 3.667,
+     "label": "corrida com saltos",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       1.0,
+       0.09,
+       0.05
+      ],
+      "lift": [
+       4.75,
+       3.1
+      ],
+      "h": [
+       -5.98,
+       -31.65
+      ],
+      "head": [
+       -10.09,
+       -2.35
+      ],
+      "roll": 13,
+      "pitch": 31
+     },
+     "body": {
+      "pitch": [
+       -58.3,
+       22.5
+      ],
+      "roll": [
+       -2.8,
+       10.6
+      ],
+      "yaw": [
+       -11.2,
+       6.7
+      ],
+      "climb": [
+       -4.926,
+       -0.178
+      ]
+     }
+    },
+    "rodentia_000023": {
+     "seconds": 5.1,
+     "label": "ficar de pé",
+     "note": "5,1 s",
+     "facts": {
+      "phase": [
+       0.0,
+       1.0,
+       0.07,
+       0.04
+      ],
+      "lift": [
+       0.98,
+       0.27
+      ],
+      "h": [
+       0.8,
+       0.11
+      ],
+      "head": [
+       0.68,
+       1.6
+      ],
+      "roll": 6,
+      "pitch": 73
+     },
+     "body": {
+      "pitch": [
+       30.5,
+       56.2
+      ],
+      "roll": [
+       -2.1,
+       7.9
+      ],
+      "yaw": [
+       -7.5,
+       8.8
+      ],
+      "climb": [
+       -0.134,
+       0.127
+      ]
+     }
+    },
+    "rodentia_000024": {
+     "seconds": 2.5,
+     "label": "de pé",
+     "note": "2,5 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.03,
+       0.84,
+       0.01
+      ],
+      "lift": [
+       0.46,
+       0.04
+      ],
+      "h": [
+       0.48,
+       0.48
+      ],
+      "head": [
+       1.87,
+       2.07
+      ],
+      "roll": 8,
+      "pitch": 75
+     },
+     "body": {
+      "pitch": [
+       23.4,
+       44.2
+      ],
+      "roll": [
+       -4.9,
+       3.6
+      ],
+      "yaw": [
+       -4.0,
+       6.6
+      ],
+      "climb": [
+       -0.078,
+       -0.078
+      ]
+     }
+    },
+    "rodentia_000025": {
+     "seconds": 3.5,
+     "label": "rolar de costas",
+     "note": "3,5 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.94,
+       0.87,
+       0.81
+      ],
+      "lift": [
+       0.48,
+       1.15
+      ],
+      "h": [
+       -6.74,
+       -18.22
+      ],
+      "head": [
+       -4.21,
+       -0.5
+      ],
+      "roll": 9,
+      "pitch": 86
+     },
+     "body": {
+      "pitch": [
+       21.1,
+       88.4
+      ],
+      "roll": [
+       -7.1,
+       1.0
+      ],
+      "yaw": [
+       0.2,
+       178.6
+      ],
+      "climb": [
+       -2.9,
+       -0.17
+      ]
+     }
+    },
+    "rodentia_000026": {
+     "seconds": 0.733,
+     "label": "galope",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.5,
+       0.52,
+       0.9
+      ],
+      "lift": [
+       0.18,
+       0.41
+      ],
+      "h": [
+       1.2,
+       0.98
+      ],
+      "head": [
+       0.96,
+       1.08
+      ],
+      "roll": 4,
+      "pitch": 23
+     },
+     "body": {
+      "pitch": [
+       -18.0,
+       -14.4
+      ],
+      "roll": [
+       -7.9,
+       7.8
+      ],
+      "yaw": [
+       -6.8,
+       5.3
+      ],
+      "climb": [
+       -0.002,
+       0.065
+      ]
+     }
+    },
+    "rodentia_000027": {
+     "seconds": 8.6,
+     "label": "parado a olhar em volta",
+     "note": "8,6 s",
+     "facts": {
+      "phase": [
+       0.0,
+       1.0,
+       0.8,
+       0.83
+      ],
+      "lift": [
+       0.02,
+       0.02
+      ],
+      "h": [
+       -0.05,
+       -0.12
+      ],
+      "head": [
+       0.91,
+       0.97
+      ],
+      "roll": 0,
+      "pitch": 28
+     },
+     "body": {
+      "pitch": [
+       18.7,
+       21.0
+      ],
+      "roll": [
+       -2.0,
+       -1.3
+      ],
+      "yaw": [
+       0.8,
+       1.0
+      ],
+      "climb": [
+       -0.169,
+       -0.148
+      ]
+     }
+    },
+    "rodentia_000028": {
+     "seconds": 0.733,
+     "label": "salto",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.11,
+       0.54,
+       0.5
+      ],
+      "lift": [
+       0.28,
+       1.0
+      ],
+      "h": [
+       2.48,
+       1.19
+      ],
+      "head": [
+       1.36,
+       1.5
+      ],
+      "roll": 2,
+      "pitch": 29
+     },
+     "body": {
+      "pitch": [
+       -27.3,
+       31.1
+      ],
+      "roll": [
+       -3.2,
+       3.8
+      ],
+      "yaw": [
+       -1.6,
+       1.6
+      ],
+      "climb": [
+       0.03,
+       0.454
+      ]
+     }
+    },
+    "rodentia_000029": {
+     "seconds": 1.867,
+     "label": "passo",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.64,
+       0.8,
+       0.47
+      ],
+      "lift": [
+       0.28,
+       0.11
+      ],
+      "h": [
+       1.04,
+       0.92
+      ],
+      "head": [
+       0.79,
+       0.81
+      ],
+      "roll": 4,
+      "pitch": 14
+     },
+     "body": {
+      "pitch": [
+       4.4,
+       5.7
+      ],
+      "roll": [
+       -3.1,
+       3.1
+      ],
+      "yaw": [
+       -3.8,
+       3.9
+      ],
+      "climb": [
+       -0.012,
+       0.021
+      ]
+     }
+    }
+   }
+  },
+  "library/rodentia-30-34": {
+   "family": "rodentia",
+   "carrier": "veado",
+   "clips": {
+    "rodentia_000030": {
+     "seconds": 1.7,
+     "label": "sentado em alerta",
+     "note": "1,7 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.6,
+       0.47,
+       0.22
+      ],
+      "lift": [
+       0.55,
+       0.93
+      ],
+      "h": [
+       16.12,
+       15.78
+      ],
+      "head": [
+       6.63,
+       6.71
+      ],
+      "roll": 19,
+      "pitch": 87
+     },
+     "body": {
+      "pitch": [
+       69.0,
+       88.8
+      ],
+      "roll": [
+       -3.3,
+       -1.0
+      ],
+      "yaw": [
+       -6.6,
+       169.9
+      ],
+      "climb": [
+       2.21,
+       2.304
+      ]
+     }
+    },
+    "rodentia_000031": {
+     "seconds": 4.7,
+     "label": "acrobacia",
+     "note": "de pé, cambalhota, de pé",
+     "facts": {
+      "phase": [
+       0.0,
+       0.04,
+       0.12,
+       0.09
+      ],
+      "lift": [
+       3.4,
+       3.02
+      ],
+      "h": [
+       18.92,
+       8.38
+      ],
+      "head": [
+       2.93,
+       5.79
+      ],
+      "roll": 82,
+      "pitch": 83
+     },
+     "body": {
+      "pitch": [
+       -62.4,
+       82.8
+      ],
+      "roll": [
+       -82.4,
+       82.3
+      ],
+      "yaw": [
+       -179.5,
+       177.0
+      ],
+      "climb": [
+       1.103,
+       4.302
+      ]
+     }
+    },
+    "rodentia_000032": {
+     "seconds": 3.333,
+     "label": "de pé e cambalhota",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.99,
+       0.06,
+       0.06
+      ],
+      "lift": [
+       7.83,
+       8.04
+      ],
+      "h": [
+       32.8,
+       5.63
+      ],
+      "head": [
+       3.06,
+       10.38
+      ],
+      "roll": 13,
+      "pitch": 88
+     },
+     "body": {
+      "pitch": [
+       -84.7,
+       83.8
+      ],
+      "roll": [
+       -10.5,
+       6.0
+      ],
+      "yaw": [
+       -178.7,
+       176.5
+      ],
+      "climb": [
+       0.684,
+       9.321
+      ]
+     }
+    },
+    "rodentia_000033": {
+     "seconds": 2.533,
+     "label": "cambalhota",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.01,
+       0.99,
+       0.02
+      ],
+      "lift": [
+       7.05,
+       7.41
+      ],
+      "h": [
+       32.64,
+       10.76
+      ],
+      "head": [
+       3.41,
+       9.75
+      ],
+      "roll": 49,
+      "pitch": 85
+     },
+     "body": {
+      "pitch": [
+       -88.1,
+       86.3
+      ],
+      "roll": [
+       -81.9,
+       83.0
+      ],
+      "yaw": [
+       -154.5,
+       164.8
+      ],
+      "climb": [
+       1.444,
+       9.921
+      ]
+     }
+    },
+    "rodentia_000034": {
+     "seconds": 0.733,
+     "label": "salto esticado",
+     "note": "",
+     "facts": {
+      "phase": [
+       0.0,
+       0.96,
+       0.03,
+       0.1
+      ],
+      "lift": [
+       1.16,
+       0.96
+      ],
+      "h": [
+       8.3,
+       5.52
+      ],
+      "head": [
+       2.41,
+       3.05
+      ],
+      "roll": 1,
+      "pitch": 41
+     },
+     "body": {
+      "pitch": [
+       -28.1,
+       19.9
+      ],
+      "roll": [
+       -0.2,
+       0.0
+      ],
+      "yaw": [
+       -0.2,
+       0.8
+      ],
+      "climb": [
+       0.675,
+       1.607
+      ]
+     }
+    }
+   }
+  },
+  "library/bird-0-6": {
+   "family": "bird",
+   "carrier": "corvo",
+   "clips": {
+    "bird_000000": {
+     "seconds": 2.1,
+     "label": "arrancar",
+     "note": "asa dobrada, abre e bate",
+     "facts": {
+      "phase": [
+       0.0,
+       0.45,
+       0.04,
+       0.03
+      ],
+      "lift": [
+       1.26,
+       0.67
+      ],
+      "h": [
+       0.9,
+       1.42
+      ],
+      "head": [
+       5.5,
+       4.4
+      ],
+      "roll": 7,
+      "pitch": 15
+     },
+     "body": {
+      "pitch": [
+       -21.5,
+       0.0
+      ],
+      "roll": [
+       -0.0,
+       0.2
+      ],
+      "yaw": [
+       -0.0,
+       0.3
+      ],
+      "climb": [
+       -0.122,
+       0.071
+      ]
+     }
+    },
+    "bird_000001": {
+     "seconds": 1.5,
+     "label": "bater asas",
+     "note": "1,5 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.39,
+       0.92,
+       0.67
+      ],
+      "lift": [
+       1.1,
+       0.04
+      ],
+      "h": [
+       0.75,
+       0.8
+      ],
+      "head": [
+       5.71,
+       5.48
+      ],
+      "roll": 4,
+      "pitch": -20
+     },
+     "body": {
+      "pitch": [
+       -23.8,
+       -14.2
+      ],
+      "roll": [
+       0.1,
+       0.2
+      ],
+      "yaw": [
+       0.2,
+       0.3
+      ],
+      "climb": [
+       0.057,
+       0.087
+      ]
+     }
+    },
+    "bird_000002": {
+     "seconds": 6.667,
+     "label": "voo batendo",
+     "note": "6,67 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.69,
+       0.38,
+       0.38
+      ],
+      "lift": [
+       0.15,
+       0.11
+      ],
+      "h": [
+       0.75,
+       0.78
+      ],
+      "head": [
+       5.4,
+       5.27
+      ],
+      "roll": 5,
+      "pitch": -19
+     },
+     "body": {
+      "pitch": [
+       -19.3,
+       -19.3
+      ],
+      "roll": [
+       -0.6,
+       0.7
+      ],
+      "yaw": [
+       -2.8,
+       1.8
+      ],
+      "climb": [
+       0.063,
+       0.085
+      ]
+     }
+    },
+    "bird_000003": {
+     "seconds": 0.467,
+     "label": "batida rápida",
+     "note": "0,47 s",
+     "facts": {
+      "phase": [
+       0.0,
+       0.88,
+       0.93,
+       0.67
+      ],
+      "lift": [
+       1.77,
+       0.07
+      ],
+      "h": [
+       0.68,
+       0.71
+      ],
+      "head": [
+       -0.06,
+       -0.11
+      ],
+      "roll": 8,
+      "pitch": 16
+     },
+     "body": {
+      "pitch": [
+       -5.7,
+       6.0
+      ],
+      "roll": [
+       -0.0,
+       0.0
+      ],
+      "yaw": [
+       -0.1,
+       0.1
+      ],
+      "climb": [
+       0.085,
+       0.101
+      ]
+     }
+    },
+    "bird_000004": {
+     "seconds": 4.233,
+     "label": "empoleirado",
+     "note": "4,23 s, a mexer a cauda",
+     "facts": {
+      "phase": [
+       0.0,
+       0.96,
+       0.91,
+       0.94
+      ],
+      "lift": [
+       0.12,
+       0.02
+      ],
+      "h": [
+       1.02,
+       1.04
+      ],
+      "head": [
+       1.0,
+       0.52
+      ],
+      "roll": 7,
+      "pitch": 23
+     },
+     "body": {
+      "pitch": [
+       0.0,
+       1.6
+      ],
+      "roll": [
+       -5.1,
+       -0.0
+      ],
+      "yaw": [
+       -0.0,
+       2.7
+      ],
+      "climb": [
+       -0.012,
+       -0.0
+      ]
+     }
+    },
+    "bird_000005": {
+     "seconds": 1.267,
+     "label": "planar",
+     "note": "asa a meia dobra",
+     "facts": {
+      "phase": [
+       0.0,
+       0.34,
+       0.47,
+       0.95
+      ],
+      "lift": [
+       0.19,
+       0.34
+      ],
+      "h": [
+       0.9,
+       0.94
+      ],
+      "head": [
+       6.96,
+       6.82
+      ],
+      "roll": 10,
+      "pitch": -30
+     },
+     "body": {
+      "pitch": [
+       -18.8,
+       -18.5
+      ],
+      "roll": [
+       -7.4,
+       8.3
+      ],
+      "yaw": [
+       -8.2,
+       8.7
+      ],
+      "climb": [
+       0.019,
+       0.037
+      ]
+     }
+    },
+    "bird_000006": {
+     "seconds": 2.8,
+     "label": "aterrar",
+     "note": "trava e dobra as asas",
+     "facts": {
+      "phase": [
+       0.0,
+       0.3,
+       0.73,
+       0.12
+      ],
+      "lift": [
+       0.47,
+       0.26
+      ],
+      "h": [
+       1.05,
+       1.1
+      ],
+      "head": [
+       5.37,
+       5.2
+      ],
+      "roll": 9,
+      "pitch": -10
+     },
+     "body": {
+      "pitch": [
+       -22.2,
+       -11.7
+      ],
+      "roll": [
+       -19.5,
+       19.8
+      ],
+      "yaw": [
+       -6.6,
+       1.0
+      ],
+      "climb": [
+       -0.028,
+       -0.007
+      ]
+     }
+    }
+   }
+  },
+  "library/fish-0-9": {
+   "family": "fish",
+   "carrier": "carpa",
+   "clips": {
+    "fish_000000": {
+     "seconds": 3.567,
+     "label": "nadar devagar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -0.4,
+       0.0
+      ],
+      "roll": [
+       -9.3,
+       12.3
+      ],
+      "yaw": [
+       -3.8,
+       2.9
+      ],
+      "climb": [
+       -0.0,
+       0.0
+      ]
+     }
+    },
+    "fish_000001": {
+     "seconds": 3.1,
+     "label": "boiar de barriga para o ar",
+     "note": "3,1 s",
+     "body": {
+      "pitch": [
+       -16.6,
+       17.9
+      ],
+      "roll": [
+       -22.5,
+       89.1
+      ],
+      "yaw": [
+       72.7,
+       96.8
+      ],
+      "climb": [
+       -0.436,
+       0.406
+      ]
+     }
+    },
+    "fish_000002": {
+     "seconds": 1.667,
+     "label": "nadar",
+     "note": "vira",
+     "body": {
+      "pitch": [
+       -17.2,
+       15.4
+      ],
+      "roll": [
+       -0.0,
+       0.1
+      ],
+      "yaw": [
+       -0.2,
+       0.2
+      ],
+      "climb": [
+       -0.303,
+       -0.024
+      ]
+     }
+    },
+    "fish_000003": {
+     "seconds": 5.0,
+     "label": "parado na água",
+     "note": "5 s",
+     "body": {
+      "pitch": [
+       -0.4,
+       0.0
+      ],
+      "roll": [
+       -9.3,
+       11.6
+      ],
+      "yaw": [
+       -3.6,
+       2.9
+      ],
+      "climb": [
+       -0.0,
+       0.0
+      ]
+     }
+    },
+    "fish_000004": {
+     "seconds": 1.267,
+     "label": "nadar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -0.2,
+       0.0
+      ],
+      "roll": [
+       -9.1,
+       4.5
+      ],
+      "yaw": [
+       -1.4,
+       2.8
+      ],
+      "climb": [
+       -0.0,
+       0.0
+      ]
+     }
+    },
+    "fish_000005": {
+     "seconds": 3.333,
+     "label": "nadar devagar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -0.5,
+       0.1
+      ],
+      "roll": [
+       -0.1,
+       0.3
+      ],
+      "yaw": [
+       -0.1,
+       0.0
+      ],
+      "climb": [
+       -0.023,
+       0.002
+      ]
+     }
+    },
+    "fish_000006": {
+     "seconds": 1.733,
+     "label": "boiar à superfície",
+     "note": "abre a boca",
+     "body": {
+      "pitch": [
+       -23.2,
+       14.4
+      ],
+      "roll": [
+       -7.2,
+       47.4
+      ],
+      "yaw": [
+       -10.8,
+       5.2
+      ],
+      "climb": [
+       -0.182,
+       0.003
+      ]
+     }
+    },
+    "fish_000007": {
+     "seconds": 4.233,
+     "label": "parado na água",
+     "note": "4,23 s",
+     "body": {
+      "pitch": [
+       -0.3,
+       0.1
+      ],
+      "roll": [
+       -1.8,
+       0.1
+      ],
+      "yaw": [
+       -0.0,
+       0.6
+      ],
+      "climb": [
+       -0.0,
+       -0.0
+      ]
+     }
+    },
+    "fish_000008": {
+     "seconds": 1.567,
+     "label": "erguer-se e mergulhar",
+     "note": "",
+     "body": {
+      "pitch": [
+       4.1,
+       29.0
+      ],
+      "roll": [
+       -3.7,
+       3.3
+      ],
+      "yaw": [
+       -1.7,
+       1.0
+      ],
+      "climb": [
+       -0.175,
+       0.057
+      ]
+     }
+    },
+    "fish_000009": {
+     "seconds": 4.033,
+     "label": "subir à superfície",
+     "note": "de boca aberta",
+     "body": {
+      "pitch": [
+       3.2,
+       38.4
+      ],
+      "roll": [
+       -0.6,
+       14.0
+      ],
+      "yaw": [
+       -5.4,
+       -0.2
+      ],
+      "climb": [
+       -0.169,
+       -0.055
+      ]
+     }
+    }
+   }
+  },
+  "library/fish-10-19": {
+   "family": "fish",
+   "carrier": "carpa",
+   "clips": {
+    "fish_000010": {
+     "seconds": 3.0,
+     "label": "nadar devagar",
+     "note": "",
+     "body": {
+      "pitch": [
+       0.0,
+       0.0
+      ],
+      "roll": [
+       -0.0,
+       -0.0
+      ],
+      "yaw": [
+       0.0,
+       0.0
+      ],
+      "climb": [
+       -0.0,
+       0.0
+      ]
+     }
+    },
+    "fish_000011": {
+     "seconds": 1.8,
+     "label": "nadar",
+     "note": "curva apertada",
+     "body": {
+      "pitch": [
+       -31.0,
+       45.4
+      ],
+      "roll": [
+       -63.7,
+       80.4
+      ],
+      "yaw": [
+       -39.0,
+       41.4
+      ],
+      "climb": [
+       -0.151,
+       -0.001
+      ]
+     }
+    },
+    "fish_000012": {
+     "seconds": 0.833,
+     "label": "arranque",
+     "note": "0,83 s",
+     "body": {
+      "pitch": [
+       1.6,
+       12.0
+      ],
+      "roll": [
+       -0.0,
+       0.0
+      ],
+      "yaw": [
+       -0.4,
+       -0.1
+      ],
+      "climb": [
+       -0.471,
+       0.062
+      ]
+     }
+    },
+    "fish_000013": {
+     "seconds": 1.633,
+     "label": "nadar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -5.5,
+       -5.1
+      ],
+      "roll": [
+       -7.1,
+       10.5
+      ],
+      "yaw": [
+       -2.2,
+       1.8
+      ],
+      "climb": [
+       -0.146,
+       -0.132
+      ]
+     }
+    },
+    "fish_000014": {
+     "seconds": 2.0,
+     "label": "saltar e cambalhotar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -35.2,
+       71.8
+      ],
+      "roll": [
+       -26.3,
+       9.0
+      ],
+      "yaw": [
+       -179.1,
+       179.4
+      ],
+      "climb": [
+       -0.693,
+       1.997
+      ]
+     }
+    },
+    "fish_000015": {
+     "seconds": 2.833,
+     "label": "boiar de barriga para o ar",
+     "note": "2,83 s",
+     "body": {
+      "pitch": [
+       -13.1,
+       -13.1
+      ],
+      "roll": [
+       -15.5,
+       -15.5
+      ],
+      "yaw": [
+       94.5,
+       94.5
+      ],
+      "climb": [
+       0.005,
+       0.084
+      ]
+     }
+    },
+    "fish_000016": {
+     "seconds": 1.267,
+     "label": "nadar devagar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -6.7,
+       22.4
+      ],
+      "roll": [
+       -0.5,
+       0.2
+      ],
+      "yaw": [
+       -1.9,
+       0.1
+      ],
+      "climb": [
+       -0.545,
+       -0.048
+      ]
+     }
+    },
+    "fish_000017": {
+     "seconds": 1.4,
+     "label": "nadar devagar",
+     "note": "",
+     "body": {
+      "pitch": [
+       1.8,
+       26.1
+      ],
+      "roll": [
+       -8.7,
+       -0.3
+      ],
+      "yaw": [
+       -19.8,
+       6.2
+      ],
+      "climb": [
+       -0.189,
+       0.098
+      ]
+     }
+    },
+    "fish_000018": {
+     "seconds": 1.333,
+     "label": "nadar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -0.5,
+       6.2
+      ],
+      "roll": [
+       0.0,
+       0.0
+      ],
+      "yaw": [
+       -0.2,
+       0.0
+      ],
+      "climb": [
+       0.009,
+       0.163
+      ]
+     }
+    },
+    "fish_000019": {
+     "seconds": 2.933,
+     "label": "saltar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -37.9,
+       80.5
+      ],
+      "roll": [
+       -0.3,
+       1.1
+      ],
+      "yaw": [
+       -9.7,
+       1.1
+      ],
+      "climb": [
+       -0.043,
+       0.561
+      ]
+     }
+    }
+   }
+  },
+  "library/lizard-0-9": {
+   "family": "lizard",
+   "carrier": "lagarto",
+   "clips": {
+    "lizard_000000": {
+     "seconds": 0.333,
+     "label": "carreira",
+     "note": "0,33 s",
+     "body": {
+      "pitch": [
+       45.3,
+       45.3
+      ],
+      "roll": [
+       -1.6,
+       1.6
+      ],
+      "yaw": [
+       -0.7,
+       0.7
+      ],
+      "climb": [
+       0.185,
+       0.189
+      ]
+     }
+    },
+    "lizard_000001": {
+     "seconds": 3.967,
+     "label": "flexões",
+     "note": "ergue a cabeça e o peito, 4 s",
+     "body": {
+      "pitch": [
+       0.0,
+       8.7
+      ],
+      "roll": [
+       -0.0,
+       2.0
+      ],
+      "yaw": [
+       -0.5,
+       0.0
+      ],
+      "climb": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "lizard_000002": {
+     "seconds": 0.5,
+     "label": "passo rápido",
+     "note": "0,50 s",
+     "body": {
+      "pitch": [
+       5.4,
+       5.4
+      ],
+      "roll": [
+       -5.4,
+       5.8
+      ],
+      "yaw": [
+       -0.7,
+       0.6
+      ],
+      "climb": [
+       0.037,
+       0.07
+      ]
+     }
+    },
+    "lizard_000003": {
+     "seconds": 1.667,
+     "label": "passo",
+     "note": "1,67 s, o `Walk` do lagarto",
+     "body": {
+      "pitch": [
+       -0.1,
+       -0.0
+      ],
+      "roll": [
+       -9.0,
+       9.0
+      ],
+      "yaw": [
+       -0.7,
+       0.7
+      ],
+      "climb": [
+       -0.0,
+       0.003
+      ]
+     }
+    },
+    "lizard_000004": {
+     "seconds": 4.0,
+     "label": "acocorar e rastejar",
+     "note": "4 s",
+     "body": {
+      "pitch": [
+       -29.1,
+       8.9
+      ],
+      "roll": [
+       -77.3,
+       70.5
+      ],
+      "yaw": [
+       -15.2,
+       15.1
+      ],
+      "climb": [
+       -0.081,
+       0.07
+      ]
+     }
+    },
+    "lizard_000005": {
+     "seconds": 1.667,
+     "label": "rolar de costas",
+     "note": "",
+     "body": {
+      "pitch": [
+       -16.3,
+       89.2
+      ],
+      "roll": [
+       -3.2,
+       11.9
+      ],
+      "yaw": [
+       -179.5,
+       179.9
+      ],
+      "climb": [
+       -0.132,
+       0.241
+      ]
+     }
+    },
+    "lizard_000006": {
+     "seconds": 3.0,
+     "label": "dar meia-volta",
+     "note": "3 s, a virar-se no sítio",
+     "body": {
+      "pitch": [
+       -13.9,
+       28.6
+      ],
+      "roll": [
+       -10.8,
+       8.4
+      ],
+      "yaw": [
+       -77.0,
+       3.8
+      ],
+      "climb": [
+       -0.065,
+       0.009
+      ]
+     }
+    },
+    "lizard_000007": {
+     "seconds": 2.0,
+     "label": "corrida",
+     "note": "2 s, o corpo arqueado; o `Run` do lagarto",
+     "body": {
+      "pitch": [
+       -9.4,
+       19.9
+      ],
+      "roll": [
+       -0.5,
+       15.2
+      ],
+      "yaw": [
+       -14.6,
+       6.8
+      ],
+      "climb": [
+       -0.003,
+       0.065
+      ]
+     }
+    },
+    "lizard_000008": {
+     "seconds": 0.767,
+     "label": "correr",
+     "note": "0,77 s",
+     "body": {
+      "pitch": [
+       -2.1,
+       0.4
+      ],
+      "roll": [
+       -17.7,
+       14.2
+      ],
+      "yaw": [
+       -0.8,
+       0.0
+      ],
+      "climb": [
+       0.044,
+       0.049
+      ]
+     }
+    },
+    "lizard_000009": {
+     "seconds": 1.667,
+     "label": "passo devagar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -2.5,
+       4.1
+      ],
+      "roll": [
+       -14.3,
+       -9.3
+      ],
+      "yaw": [
+       -9.7,
+       0.3
+      ],
+      "climb": [
+       0.016,
+       0.031
+      ]
+     }
+    }
+   }
+  },
+  "library/lizard-10-12": {
+   "family": "lizard",
+   "carrier": "lagarto",
+   "clips": {
+    "lizard_000010": {
+     "seconds": 3.0,
+     "label": "carreira aos saltos",
+     "note": "3 s",
+     "body": {
+      "pitch": [
+       -1.6,
+       49.0
+      ],
+      "roll": [
+       -17.5,
+       32.4
+      ],
+      "yaw": [
+       -9.6,
+       9.1
+      ],
+      "climb": [
+       -0.77,
+       0.014
+      ]
+     }
+    },
+    "lizard_000011": {
+     "seconds": 2.0,
+     "label": "passo devagar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -5.3,
+       2.4
+      ],
+      "roll": [
+       -7.0,
+       5.5
+      ],
+      "yaw": [
+       -9.9,
+       9.8
+      ],
+      "climb": [
+       -0.014,
+       -0.003
+      ]
+     }
+    },
+    "lizard_000012": {
+     "seconds": 2.0,
+     "label": "passo devagar",
+     "note": "",
+     "body": {
+      "pitch": [
+       -5.1,
+       8.5
+      ],
+      "roll": [
+       -5.1,
+       11.9
+      ],
+      "yaw": [
+       -1.2,
+       4.2
+      ],
+      "climb": [
+       -0.0,
+       0.034
+      ]
+     }
+    }
+   }
+  }
+ }
+}

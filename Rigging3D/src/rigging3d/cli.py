@@ -948,6 +948,12 @@ def pipeline_cmd(
         "(ex.: rigged_hi + id_lod0.glb já animado). Usa aigamekit_shared.skin_transfer."
     ),
 )
+@click.option(
+    "--target-facing",
+    type=click.Choice(["+x", "-x", "+z", "-z"]),
+    default=None,
+    help="Forward axis of the target mesh when the reference skeleton already faces glTF +Z.",
+)
 def transfer_weights_cmd(
     source_glb: Path,
     targets: tuple[Path, ...],
@@ -956,6 +962,7 @@ def transfer_weights_cmd(
     output_suffix: str,
     finish: bool,
     animation_source: Path | None,
+    target_facing: str | None,
 ) -> None:
     """Stage 8 — transfere weights + skeleton + animações para LOD0/1/2.
 
@@ -978,6 +985,7 @@ def transfer_weights_cmd(
             targets_out=out_list,
             apply_finish=finish,
             animation_source=animation_source,
+            target_facing=target_facing,
         )
     except Exception as exc:
         raise click.ClickException(str(exc)) from exc

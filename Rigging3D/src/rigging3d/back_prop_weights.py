@@ -127,6 +127,14 @@ def reweight_back_props_to_spine(glb_path: Path) -> int:
     neck_p = joint_pos["neck_01"]
     head_p = joint_pos["Head"]
 
+    # SkinTokens also calls a ewe's forelegs clavicle/arm. The back-prop
+    # mask assumes an upright trunk and would bind its fleece and legs to
+    # the chest. Use the glTF Y-up rest pose, independent of facing yaw.
+    if "pelvis" in joint_pos:
+        trunk = neck_p - joint_pos["pelvis"]
+        if trunk[1] <= np.hypot(trunk[0], trunk[2]):
+            return 0
+
     # Altura do personagem a partir das primitivas do mesh principal
     all_y_min = float("inf")
     all_y_max = float("-inf")

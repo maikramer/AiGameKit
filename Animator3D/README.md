@@ -111,7 +111,7 @@ animator3d game-pack hero.glb hero_anim.glb --preset humanoid --draco
 | `humanoid` (procedural fallback) | breathe-idle, walk, run, jump, fall, hit (grounded recoil), … |
 | `creature` | breathe-idle, walk, attack, roar |
 | `flying` | breathe-idle, hover, soar, dive, land |
-| `quadruped` | breathe-idle, walk, run, jump (four ground-contact limbs) |
+| `quadruped` | breathe-idle, walk, run, jump, stalk, graze, watch, listen (four ground-contact limbs and a neck chain) |
 | `avian` | perch, hover, soar, land (shoulder stroke and weighted mid-wing flex) |
 | `butterfly` | hover, soar (independent forewings and hindwings) |
 | `aquatic` | swim-idle, swim (looping lateral tail beats) |
@@ -127,6 +127,49 @@ and crafting: `plow`/`fish`/`fishfight`/`gather`/`hammer`/`mineground`/`minewall
 (male/female); the retarget imports each file and discards it. Free but **EULA
 licensed** (not CC0). Female variant: `--profile villager-f` on
 `retarget-batch`/`list-animations`.
+
+### `animator3d fauna-clips` — the Hyper3D animal library
+
+The Hyper3D service ships numbered clip sets harvested into the Vael repo
+(`Vael/art/fauna/mcp/hyper3d/library/**/base_basic_pbr.glb`): canine (dog),
+rodentia (rat), heavyhooved (boar/bear), leanhooved (deer), bird (raven),
+fish and lizard, 149 clips in total, labelled and measured in
+`src/animator3d/data/fauna/library.json`: footfall phases, leg lift and body
+height (`facts`, 33-bone rigs) and the body relative to its rest pose on any
+skeleton (`body`: pitch, roll, yaw and how far the root climbs — the only
+number on the 52-bone fish and lizard rigs). Check `body` before naming a
+clip: by eye a fish rolling on its side passes for one rising, and a nose-up
+lunge for a dive. The
+`fauna-clips` command transfers clips from one of those sets onto any rigged
+GLB with the same skeleton (joints matched by name):
+
+```bash
+# the catalogue, labels and measured gait phases
+animator3d fauna-sets --clips
+animator3d fauna-sets --family fish --json-out
+
+# deer clips onto a new deer model (target = pool GLB with the 33-bone rig)
+animator3d fauna-clips \
+    Vael/art/fauna/mcp/hyper3d/library/leanhooved-10-19/base_basic_pbr.glb \
+    new_deer_lod0.glb new_deer_anim.glb \
+    --clips leanhooved_000015=Walk:walk,leanhooved_000017=Trot:trot,leanhooved_000005=Run:gallop \
+    --replace
+
+# a fish: nothing touches the ground and the clip keeps its own rise/fall
+animator3d fauna-clips library/fish-10-19/base_basic_pbr.glb \
+    trout.glb trout_anim.glb --clips fish_000004=Swim,fish_000012=Dart --floating
+```
+
+`name=New[:gait]` names the clip (default: the source id) and `:gait`
+(`walk`, `trot`, `gallop`, `canter`, `bound`, `half-bound`, `hop`) rolls each
+leg's curves in time to that footfall pattern — the library's paces become
+real walks and trots. The body is kept on the floor through the **real mesh**
+(lowest skinned vertex), not a joint proxy, so lying, rolling and dying clips
+land correctly, and the neck pitches up to 130° when the source's muzzle is
+near the ground (grazing). Needs only numpy; the clips keep the source timing.
+The full recipe with the Vael publish/ladder steps lives in
+`Vael/docs/WILDLIFE.md` (→ *Fauna nova do Hyper3D*).
+
 
 ---
 

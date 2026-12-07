@@ -7,13 +7,16 @@ import struct
 from pathlib import Path
 
 import numpy as np
+import pytest
 from rigging3d.back_prop_weights import reweight_back_props_to_spine
 
 
-def _write_synthetic_humanoid_glb(path: Path, verts: np.ndarray, joints: np.ndarray, weights: np.ndarray) -> None:
+def _write_synthetic_humanoid_glb(
+    path: Path, verts: np.ndarray, joints: np.ndarray, weights: np.ndarray, *, upright: bool = True
+) -> None:
     """Cria GLB mínimo válido com esqueleto humanoid (pelvis/spine_03/clavicle/neck/Head)."""
     joint_defs = [
-        ("pelvis", [0.0, 0.86, 0.04]),
+        ("pelvis", [0.0, 0.86, 0.04] if upright else [0.7, 1.22, 0.04]),
         ("spine_03", [0.0, 1.15, 0.03]),
         ("clavicle_l", [0.06, 1.25, 0.02]),
         ("clavicle_r", [-0.06, 1.25, 0.02]),
@@ -107,7 +110,8 @@ def _read_skin_weights(path: Path) -> tuple[np.ndarray, np.ndarray]:
     return j, w
 
 
-def test_reweight_back_props_moves_map_tube_to_spine_03_and_keeps_arm_intact(tmp_path: Path) -> None:
+@pytest.mark.parametrize("upright", [True, False])
+def test_reweight_back_props_only_on_upright_trunks(tmp_path: Path, upright: bool) -> None:
     # Índices: 0=pelvis, 1=spine_03, 2=clavicle_l, 3=clavicle_r, 4=upperarm_r, 5=neck_01, 6=Head
     verts = np.array(
         [
@@ -147,9 +151,13 @@ def test_reweight_back_props_moves_map_tube_to_spine_03_and_keeps_arm_intact(tmp
     )
 
     glb = tmp_path / "hero_rigged.glb"
-    _write_synthetic_humanoid_glb(glb, verts, joints, weights)
+    _write_synthetic_humanoid_glb(glb, verts, joints, weights, upright=upright)
+    original = glb.read_bytes()
 
     changed = reweight_back_props_to_spine(glb)
+    if not upright:
+        assert changed == 0 and glb.read_bytes() == original
+        return
     assert changed == 2  # Apenas vértices 2 e 3 (tubo de mapa)!
 
     j_after, w_after = _read_skin_weights(glb)

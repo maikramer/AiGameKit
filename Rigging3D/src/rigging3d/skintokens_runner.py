@@ -181,6 +181,8 @@ def run_rig_inprocess(
         use_postprocess: Suavização de skin baseada em voxel (``open3d``, não
             é dependência do pacote — instalar manualmente se necessário).
     """
+    input_abs = str(Path(input_path).resolve())
+    output_abs = Path(output_path).resolve()
     root = ensure_checkpoints(checkpoints_home)
     orig_cwd = os.getcwd()
     try:
@@ -206,9 +208,6 @@ def run_rig_inprocess(
         from src.model.tokenrig import TokenRigResult
         from src.rig_package.parser.bpy import BpyParser, transfer_rigging
         from torch import Tensor
-
-        input_abs = str(Path(input_path).resolve())
-        output_abs = Path(output_path).resolve()
 
         datapath = {
             "data_name": None,

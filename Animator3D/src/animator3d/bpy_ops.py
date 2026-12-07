@@ -2209,21 +2209,9 @@ def turn_in_place_keyframes(
     return chains
 
 
-def quadruped_keyframes(
-    armature_name: str,
-    *,
-    frame_start: int,
-    frame_end: int,
-    motion: str,
-    action_name: str,
-) -> None:
-    """Swing the four weight-bearing limbs of a side-profile rig in canonical glTF +Z."""
-    import math
+def _quadruped_legs(arm):
+    from mathutils import Vector
 
-    from mathutils import Quaternion, Vector
-
-    bpy = _bpy()
-    arm = bpy.data.objects[armature_name]
     # SkinTokens may call a foreleg an arm, or leave it unnamed. Each leg
     # branches from the torso and descends towards a paw through a single chain.
     candidates = []
@@ -2255,14 +2243,221 @@ def quadruped_keyframes(
             axes = [(arm.matrix_world @ b.bone.matrix_local).to_quaternion().inverted() @ lateral for b in chain[:2]]
             legs.append((front, right, chain, axes))
 
+    return legs
+
+
+def anchor_quadruped_shoulders(armature_name: str) -> None:
+    """Keep front limbs on the chest when SkinTokens attaches them to a neck joint."""
+    bpy = _bpy()
+    arm = bpy.data.objects[armature_name]
+    front = [chain[0] for is_front, _, chain, _ in _quadruped_legs(arm) if is_front]
+    hub = front[0].parent
+    if hub is None or front[1].parent != hub or not hub.parent or not hub.name.lower().startswith("neck"):
+        return
+    chest, shoulders = hub.parent.name, [p.name for p in front]
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name in shoulders:
+        shoulder = arm.data.edit_bones[name]
+        shoulder.use_connect = False
+        shoulder.parent = arm.data.edit_bones[chest]
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def _quadruped_head(arm, legs):
+    """Find the branch from the shoulder girdle to the muzzle in canonical world space."""
+    front = [chain[0] for is_front, _, chain, _ in legs if is_front]
+    ancestors = {b.name for b in front[1].parent_recursive}
+    shoulder = next((b for b in front[0].parent_recursive if b.name in ancestors), None)
+    if shoulder is None:
+        raise ValueError("Quadruped forelegs need a common trunk")
+    feet = {b.name for leg in front for b in [leg, *leg.children_recursive]}
+    points = {b.name: arm.matrix_world @ b.bone.head_local for b in arm.pose.bones}
+    origin = points[shoulder.name]
+    # The end of an ear can be higher than the muzzle. Prefer forward reach.
+    candidates = [b for b in shoulder.children_recursive if b.name not in feet and points[b.name].y < origin.y]
+    if not candidates:
+        raise ValueError("Quadruped rig needs a head branch ahead of its shoulders")
+    muzzle = min(candidates, key=lambda b: points[b.name].y + 0.25 * abs(points[b.name].x - origin.x))
+    path = []
+    bone = muzzle
+    while bone != shoulder:
+        path.append(bone)
+        bone = bone.parent
+    return list(reversed(path))
+
+
+def _quadruped_secondary(arm, legs, head_path, motion):
+    """Optional ear pair or tail chain. Use attachments, never SkinTokens IDs."""
+    if motion not in {"listen", "stalk"}:
+        return []
+    world = arm.matrix_world
+
+    def point(b):
+        return world @ b.bone.head_local
+
+    # Ears rise separately from the skull. A spare nub on that same joint
+    # should not take the place of an ear which actually reaches upwards.
+    if motion == "listen":
+        for skull in reversed(head_path):
+            branches = []
+            for child in skull.children:
+                tip = max([child, *child.children_recursive], key=lambda b: (world @ b.bone.tail_local).z)
+                end = world @ tip.bone.tail_local
+                rise = end.z - point(child).z
+                if rise > 0:
+                    branches.append((end.x - point(skull).x, rise, child))
+            ears = []
+            for side in (-1, 1):
+                group = [b for x, rise, b in sorted(branches, key=lambda item: -item[1]) if x * side > 0]
+                if group:
+                    ears.append((group[0], side))
+            if len(ears) == 2:
+                return ears
+        return []
+    hips = [point(chain[0]).y for front, _, chain, _ in legs if not front]
+    shoulders = [point(chain[0]).y for front, _, chain, _ in legs if front]
+    hip = sum(hips) / len(hips)
+    span = hip - sum(shoulders) / len(shoulders)
+    leg_names = {b.name for _, _, chain, _ in legs for b in chain}
+    tips = [b for b in arm.pose.bones if not b.children and b.name not in leg_names and point(b).y > hip + span * 0.45]
+    if not tips:
+        return []
+    tip = max(tips, key=lambda b: point(b).y)
+    tail = [b for b in [tip, *tip.parent_recursive] if point(b).y > hip]
+    return [(b, i / max(1, len(tail) - 1)) for i, b in enumerate(reversed(tail))]
+
+
+def _plant_grazing_forelegs(arm, legs, frame):
+    """Tip the trunk over the hips, then solve shoulder/elbow to each planted hoof."""
+    from math import sqrt
+
+    from mathutils import Quaternion, Vector
+
+    world = arm.matrix_world
+    update = _bpy().context.view_layer.update
+    front = [chain for is_front, _, chain, _ in legs if is_front]
+    hind = [chain for is_front, _, chain, _ in legs if not is_front]
+    hips = {p.name for chain in hind for p in chain[0].parent_recursive}
+    ancestors = {p.name for p in front[1][0].parent_recursive}
+    trunk = [p for p in front[0][0].parent_recursive if p.name in ancestors and p.name not in hips]
+    if not trunk or min(map(len, front)) < 3:
+        return  # A rigid torso or a one-link foreleg can only graze from the neck.
+    spine = trunk[-1]
+    rest = (world @ spine.bone.matrix_local).to_quaternion()
+    spine.rotation_mode = "QUATERNION"
+    spine.rotation_quaternion = Quaternion(rest.inverted() @ Vector((1, 0, 0)), 0.37)
+    spine.keyframe_insert(data_path="rotation_quaternion", frame=frame)
+    update()
+
+    def aim(joint, source, target):
+        basis = (world @ joint.matrix).to_quaternion()
+        turn = source.rotation_difference(target)
+        joint.rotation_mode = "QUATERNION"
+        joint.rotation_quaternion = joint.rotation_quaternion @ basis.inverted() @ turn @ basis
+        joint.keyframe_insert(data_path="rotation_quaternion", frame=frame)
+        update()
+
+    for chain in front:
+        # Some rigs include a lateral clavicle before the weight-bearing limb.
+        start = (
+            1
+            if len(chain) >= 4
+            and abs((world @ chain[1].head - world @ chain[0].head).x)
+            > abs((world @ chain[1].head - world @ chain[0].head).z)
+            else 0
+        )
+        upper, elbow, hoof = chain[start], chain[start + 1], chain[-1]
+        a, b, c = (world @ j.head for j in (upper, elbow, hoof))
+        target = world @ hoof.bone.head_local
+        direction = target - a
+        distance = direction.length
+        if distance < 1e-5:
+            continue
+        direction.normalize()
+        first, second = (b - a).length, (c - b).length
+        projected = (first**2 - second**2 + distance**2) / (2 * distance)
+        pole = Vector((0, 1, 0))  # Foreleg elbows fold toward the hindquarters.
+        pole -= direction * pole.dot(direction)
+        desired = a + direction * projected + pole.normalized() * sqrt(max(0.0, first**2 - projected**2))
+        aim(upper, b - a, desired - a)
+        b, c = world @ elbow.head, world @ hoof.head
+        aim(elbow, c - b, target - b)
+        hoof.rotation_mode = "QUATERNION"
+        current = (world @ hoof.matrix).to_quaternion()
+        hoof.rotation_quaternion = (
+            hoof.rotation_quaternion @ current.inverted() @ (world @ hoof.bone.matrix_local).to_quaternion()
+        )
+        hoof.keyframe_insert(data_path="rotation_quaternion", frame=frame)
+        update()
+
+
+def quadruped_keyframes(
+    armature_name: str,
+    *,
+    frame_start: int,
+    frame_end: int,
+    motion: str,
+    action_name: str,
+) -> None:
+    """Swing the four weight-bearing limbs of a side-profile rig in canonical glTF +Z."""
+    import math
+
+    from mathutils import Quaternion, Vector
+
+    bpy = _bpy()
+    arm = bpy.data.objects[armature_name]
+    legs = _quadruped_legs(arm)
+    head = _quadruped_head(arm, legs) if motion in {"graze", "watch", "listen", "stalk"} else []
+    secondary = _quadruped_secondary(arm, legs, head, motion)
+    up = Vector((0, 0, 1))
+    secondary_axes = [(arm.matrix_world @ b.bone.matrix_local).to_quaternion().inverted() @ up for b, _ in secondary]
+    # Use the proximal neck and a distal head joint. Express rotations in
+    # each rest basis so left-facing and right-facing source rigs share poses.
+    head = [head[0], head[len(head) // 2]] if len(head) > 1 else head
+    head_axes = [(arm.matrix_world @ b.bone.matrix_local).to_quaternion().inverted() for b in head]
+
     normalize_armature_before_animation(armature_name)
     stash_if_needed_for_action(armature_name, action_name)
     ensure_action(armature_name, action_name)
     with isolated_clip_pose(armature_name):
+        if motion == "graze":
+            _plant_grazing_forelegs(arm, legs, frame_start)
         for frame in range(frame_start, frame_end + 1):
             t = (frame - frame_start) / (frame_end - frame_start)
+            wave = math.tau * t
+            if head:
+                if motion == "graze":
+                    pitch, yaw = 1.68 + 0.09 * math.cos(wave * 2), 0.14 * math.sin(wave)
+                elif motion == "stalk":
+                    pitch, yaw = 0.18 + 0.025 * math.cos(wave * 2), 0.045 * math.sin(wave)
+                else:
+                    lift = -0.26 if motion == "watch" else -0.14
+                    pitch, yaw = lift + 0.045 * math.cos(wave * 2), 0.34 * math.sin(wave) ** 3
+                for bone, basis in zip(head, head_axes, strict=True):
+                    bone.rotation_mode = "QUATERNION"
+                    bone.rotation_quaternion = Quaternion(basis @ Vector((0, 0, 1)), yaw / len(head)) @ Quaternion(
+                        basis @ Vector((1, 0, 0)), pitch / len(head)
+                    )
+                    bone.keyframe_insert(data_path="rotation_quaternion", frame=frame)
+            for (bone, offset), axis in zip(secondary, secondary_axes, strict=True):
+                if motion == "listen":
+                    # Separate the two listening beats by a third of the cycle.
+                    peak = (0.5 + 0.5 * math.cos(wave - (2.1 if offset < 0 else 0.0))) ** 4
+                    angle = offset * (0.07 + 0.44 * peak)
+                else:
+                    angle = (0.04 + 0.04 * offset) * math.sin(wave - 1.6 * offset)
+                bone.rotation_mode = "QUATERNION"
+                bone.rotation_quaternion = Quaternion(axis, angle)
+                bone.keyframe_insert(data_path="rotation_quaternion", frame=frame)
+            if motion in {"graze", "watch", "listen"}:
+                continue
             for front, right, chain, axes in legs:
-                if motion == "jump":
+                if motion == "stalk":
+                    phase = math.tau * (t + (0.0 if front == right else 0.5) + 0.13 * front)
+                    swing = 0.24 * math.sin(phase)
+                    bend = 0.14 + 0.20 * max(0.0, math.cos(phase))
+                elif motion == "jump":
                     tuck = math.sin(math.pi * t) ** 2
                     swing, bend = (0.34 if front else -0.57) * tuck, (0.25 if front else 0.72) * tuck
                 else:
@@ -2305,7 +2500,7 @@ def bird_keyframes(
         for frame in range(frame_start, frame_end + 1):
             t = (frame - frame_start) / (frame_end - frame_start)
             for wing in wings:
-                lift, sweep, bend, tip_sweep = stroke(t, motion, insect=four_wings, hind=wing.hind)
+                lift, sweep, bend, tip_sweep = stroke(t, motion, insect=four_wings, hind=wing.hind, side=wing.side)
                 for name, pitch, yaw in ((wing.shoulder, lift, sweep), (wing.middle, bend, tip_sweep)):
                     bone = arm.pose.bones[name]
                     rest = bone.bone.matrix_local.to_quaternion()
@@ -2346,6 +2541,23 @@ def swim_keyframes(
     positions = {name: (p.y - nose) / length for name, p in midpoints.items()}
     up = Vector((0, 0, 1))
     axes = {b.name: (arm.matrix_world @ b.bone.matrix_local).to_quaternion().inverted() @ up for b in bones}
+    # Short paired branches just behind the head are pectorals. Require a
+    # sibling on the opposite side so midline and caudal rays stay on the wave.
+    fins = {}
+    for parent in bones:
+        pair = {}
+        for child in parent.children:
+            if child.children or positions[child.name] > 0.45:
+                continue
+            lateral = (arm.matrix_world @ child.bone.head_local).x - midpoints[parent.name].x
+            if abs(lateral) > 0.025 * length:
+                side = 1 if lateral > 0 else -1
+                if side not in pair or abs(lateral) > pair[side][0]:
+                    pair[side] = (abs(lateral), child)
+        if len(pair) == 2:
+            for side, (_, fin) in pair.items():
+                basis = (arm.matrix_world @ fin.bone.matrix_local).to_quaternion().inverted()
+                fins[fin.name] = side, basis @ Vector((0, 1, 0))
     normalize_armature_before_animation(armature_name)
     stash_if_needed_for_action(armature_name, action_name)
     ensure_action(armature_name, action_name)
@@ -2359,6 +2571,11 @@ def swim_keyframes(
                 relative = yaw[bone.name] - (yaw[bone.parent.name] if bone.parent else 0.0)
                 bone.rotation_mode = "QUATERNION"
                 bone.rotation_quaternion = Quaternion(axes[bone.name], relative)
+                if bone.name in fins:
+                    side, roll_axis = fins[bone.name]
+                    # Wider sculling while holding station; fins tuck during fast swimming.
+                    spread = 0.08 + (0.18 if amplitude < 0.3 else 0.06) * math.sin(phase + side * 0.45)
+                    bone.rotation_quaternion = bone.rotation_quaternion @ Quaternion(roll_axis, side * spread)
                 bone.keyframe_insert(data_path="rotation_quaternion", frame=frame)
     finalize_current_action_to_nla(armature_name)
 

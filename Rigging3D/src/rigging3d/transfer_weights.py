@@ -75,6 +75,7 @@ def _transfer_one(
     output_glb: Path,
     *,
     animation_source: Path | None = None,
+    target_facing: str | None = None,
 ) -> SkinTransferResult:
     """Compat: delega em ``transfer_skin_to_mesh`` (Shared)."""
     try:
@@ -83,6 +84,7 @@ def _transfer_one(
             target_glb,
             output_glb,
             animation_source=animation_source,
+            target_facing=target_facing,
         )
     except ValueError as exc:
         msg = str(exc)
@@ -100,6 +102,7 @@ def transfer_weights(
     targets_out: list[Path] | None = None,
     apply_finish: bool = True,
     animation_source: Path | None = None,
+    target_facing: str | None = None,
 ) -> list[SkinTransferResult]:
     """Transfere skin (+ skeleton + anims) do source para cada target."""
     source_glb = Path(source_glb)
@@ -122,6 +125,7 @@ def transfer_weights(
                     t_path,
                     out,
                     animation_source=animation_source,
+                    target_facing=target_facing,
                 )
             )
         except Exception as exc:

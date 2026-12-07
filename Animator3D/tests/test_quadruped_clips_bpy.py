@@ -389,3 +389,27 @@ def test_walk_uses_four_distinct_footfalls_along_body_axis(quad: str) -> None:
     # Four quarter-cycle swing peaks, including the interval across the seam.
     gaps = np.diff(sorted(peaks) + [min(peaks) + 40])
     assert np.all((7 <= gaps) & (gaps <= 13)), peaks
+
+
+def test_graze_and_watch_retarget_neck_without_dragging_hooves(quad):
+    import math
+
+    import bpy
+    from animator3d import bpy_ops
+
+    arm = bpy.data.objects[quad]
+    arm.rotation_euler.z = math.pi  # Synthetic muzzle is +Y, game-pack normalizes it to -Y.
+    bpy.context.view_layer.update()
+    for motion in ("graze", "watch"):
+        bpy_ops.quadruped_keyframes(quad, frame_start=1, frame_end=25, motion=motion, action_name=motion)
+    heights = []
+    for motion in ("graze", "watch"):
+        tracks = arm.animation_data.nla_tracks
+        for track in tracks:
+            track.mute = all(strip.action.name != motion for strip in track.strips)
+        bpy.context.scene.frame_set(6)
+        heights.append((arm.matrix_world @ arm.pose.bones["Head"].tail).z)
+        for side in ("r", "l", "r2", "l2"):
+            foot = arm.pose.bones[f"foot_{side}"]
+            assert (foot.head - foot.bone.head_local).length < 1e-4
+    assert heights[0] + 0.12 < heights[1]

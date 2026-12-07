@@ -111,3 +111,33 @@ def test_quadruped_walk_alternates_diagonal_paws_without_tucking_both_hindlegs()
     assert motions[0] * motions[1] < 0 and motions[0] * motions[3] > 0
     assert all(abs(d) > 0.2 for d in motions)
     assert max(p.z for pose in (a, b, end) for p in pose) < 0.05
+
+
+def test_glide_banks_to_each_side_and_comes_back_to_rest():
+    from animator3d.wings import stroke
+
+    def difference(t):
+        return (
+            stroke(t, "soar", insect=False, hind=False, side=1)[0]
+            - stroke(t, "soar", insect=False, hind=False, side=-1)[0]
+        )
+
+    assert difference(0.25) > 0.25
+    assert difference(0.75) < -0.25
+    assert difference(0) == pytest.approx(difference(1))
+
+
+def test_fish_sculls_with_paired_pectorals_when_holding_station():
+    from animator3d.bpy_ops import swim_keyframes
+
+    arm = make_armature(
+        [
+            ("trunk", (0, -0.55, 0), (0, 0, 0), None),
+            ("tail", (0, 0, 0), (0, 0.6, 0), "trunk"),
+            ("p1", (-0.05, -0.28, 0), (-0.22, -0.18, -0.03), "trunk"),
+            ("p2", (0.05, -0.28, 0), (0.22, -0.18, -0.03), "trunk"),
+        ]
+    )
+    swim_keyframes(arm.name, frame_start=1, frame_end=25, amplitude=0.18, action_name="station")
+    first, last = sample_tips(arm, "station", (7, 19), ("p1", "p2"))
+    assert all(abs(a.z - b.z) > 0.045 for a, b in zip(first, last, strict=True))

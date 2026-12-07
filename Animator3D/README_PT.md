@@ -80,7 +80,7 @@ Gera todos os clips de um preset de uma vez.
 - **`avian`** — batida ampla no ombro e flexão da ponta com atraso. Inclui
   `perch`, `hover`, `soar` e `land`.
 - **`butterfly`** — `hover` e `soar` com movimento próprio nas quatro asas.
-- **`quadruped`** — repouso, marcha, corrida e salto.
+- **`quadruped`** — repouso, marcha, corrida, salto, espreita, pastoreio, vigília e escuta.
 - **`aquatic`** — nado lento em repouso e nado ativo, com ondulação lateral da cauda.
 
 Para aves e borboletas, usa um rig de asas abertas, orientado para +Z em glTF,
@@ -102,6 +102,39 @@ animator3d game-pack dragon.glb dragon_anim.glb --preset flying
 animator3d game-pack monster.glb monster_anim.glb --preset creature
 animator3d game-pack hero.glb hero_anim.glb --preset humanoid --clips idle,walk,run
 ```
+
+### `fauna-clips` — a biblioteca animal do Hyper3D
+
+Os conjuntos de clips numerados do Hyper3D estão colhidos no repo do Vael
+(`Vael/art/fauna/mcp/hyper3d/library/**/base_basic_pbr.glb`): canídeos,
+roedores, pesados (javali, urso), esguios (veado), aves, peixes e lagartos —
+149 clips com rótulos e medições em `src/animator3d/data/fauna/library.json`:
+fases das patas, elevação e altura do corpo (`facts`, nos 33 ossos) e o corpo
+em relação ao repouso em qualquer esqueleto (`body`: inclinação, rolagem, rumo
+e subida da raiz — o único número dos peixes e lagartos, 52 ossos). Antes de
+nomear um clip, veja o `body`: à vista confunde-se um peixe que rola de lado
+com um que sobe, e um que ergue o focinho com um mergulho. O `fauna-clips`
+transfere clips
+de um conjunto para qualquer GLB rigado com o mesmo esqueleto (juntas casadas
+pelo nome):
+
+```bash
+animator3d fauna-sets --clips          # catálogo, rótulos e fases medidas
+animator3d fauna-clips \
+    Vael/art/fauna/mcp/hyper3d/library/leanhooved-10-19/base_basic_pbr.glb \
+    novo_veado_lod0.glb novo_veado_anim.glb \
+    --clips leanhooved_000015=Walk:walk,leanhooved_000017=Trot:trot --replace
+```
+
+`NOME=Novo[:marcha]` dá o nome ao clip (omisso: o id de origem) e `:marcha`
+(`walk`, `trot`, `gallop`, `canter`, `bound`, `half-bound`, `hop`) retima cada
+pata ao padrão certo — as paces da biblioteca viram passos e trotes a sério.
+O corpo assenta pela **malha real** (o vértice mais baixo com pele, não um
+proxy de juntas), por isso os clips de deitar, rolar e morrer ficam no chão, e
+o pescoço inclina até 130° quando o focinho da origem se aproxima do chão
+(pastar). Só precisa de numpy. A receita completa (publish, LODs, KTX2) está
+em `Vael/docs/WILDLIFE.md` → *Fauna nova do Hyper3D*.
+
 
 ## Fluxo com Rigging3D
 

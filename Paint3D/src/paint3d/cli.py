@@ -268,6 +268,11 @@ def cli(ctx, verbose):
     ),
 )
 @click.option(
+    "--memory-efficient/--no-memory-efficient",
+    default=None,
+    help="Override hardware detection for SDNQ uint8 painting.",
+)
+@click.option(
     "--sage-attn",
     "sage_attention",
     is_flag=True,
@@ -341,6 +346,7 @@ def texture(
     quality,
     category,
     hw_auto,
+    memory_efficient,
     sage_attention,
     torch_compile,
     torch_compile_mode,
@@ -431,6 +437,9 @@ def texture(
                 render_size = hwp.render_size
             if not _user_set_tex_size and hwp.texture_size is not None:
                 texture_size = hwp.texture_size
+
+    if memory_efficient is not None:
+        mem_eff = memory_efficient
 
     mesh_path = Path(mesh_file)
     if output is None:
