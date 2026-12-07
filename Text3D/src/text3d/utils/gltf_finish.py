@@ -584,6 +584,20 @@ def gltf_transform_finish(
         if apply_tangents:
             attrs_now = _glb_vertex_attrs(current)
             need_tangents = "NORMAL" not in attrs_now or ("TANGENT" not in attrs_now and "TEXCOORD_0" in attrs_now)
+            if need_tangents and "NORMAL" in attrs_now:
+                # Só faltam as tangentes: MikkTSpace no gltf-transform, sem o
+                # roundtrip do Blender — que reamostrava os clips a 24 fps (o walk
+                # de 1,033 s saía com 1,000), deitava fora a animação de nós sem
+                # skin (o balanço de um sino) e re-codificava as texturas.
+                staged = tmp / "tangents.glb"
+                ok_t, err_t = _run_gltf_transform("tangents", current, staged)
+                if ok_t and "TANGENT" in _glb_vertex_attrs(staged):
+                    current = staged
+                    res.tangents_added = True
+                    need_tangents = False
+                    log.info("gltf_finish: tangentes MikkTSpace pelo gltf-transform (sem bpy)")
+                else:
+                    log.info("gltf_finish: gltf-transform tangents falhou (%s) — bpy", err_t)
             if need_tangents:
                 # bpy 5.x sem KHR_texture_basisu falha o import de KTX2
                 # ("Extension KHR_texture_basisu is not available") e o passe de

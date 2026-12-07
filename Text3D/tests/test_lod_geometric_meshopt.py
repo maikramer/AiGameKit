@@ -150,6 +150,38 @@ class TestGeometricLadderRouting:
         assert all(p.is_file() for p in paths)
         assert len(finalize_calls) == 3
 
+    def test_static_mesh_stuck_on_seam_floor_takes_collapse(self, tmp_path: Path, monkeypatch) -> None:
+        """Peças talhadas (cenario/torre-vigia): o meshopt não desce do lod0 e,
+        sem rig, o lod1/lod2 sai do COLLAPSE em vez de igual ao lod0."""
+        from text3d.utils import mesh_lod
+
+        src = _synthetic_glb(tmp_path / "src.glb", tri_count=24_000, skinned=False)
+        out_dir = tmp_path / "lod"
+
+        def fake_simplify(s, d, target_faces, *, weld):
+            Path(d).write_bytes(b"raw")
+            return 24_000
+
+        def fake_finalize(s, d, *, texture_size, meshfix, keep_rig=True):
+            Path(d).parent.mkdir(parents=True, exist_ok=True)
+            Path(d).write_bytes(b"floor")
+
+        def fake_collapse(inp, out, base, *args):
+            out = Path(out)
+            out.mkdir(parents=True, exist_ok=True)
+            paths = [out / f"{base}_lod{i}.glb" for i in range(3)]
+            for p in paths:
+                p.write_bytes(b"collapse")
+            return paths
+
+        monkeypatch.setattr(mesh_lod, "_meshopt_simplify_level", fake_simplify)
+        monkeypatch.setattr(mesh_lod, "_finalize_geometric_lod", fake_finalize)
+        monkeypatch.setattr(mesh_lod, "_generate_lod_glb_triplet_bpy_collapse", fake_collapse)
+        monkeypatch.setattr("text3d.utils.gltf_finish.glb_face_count", lambda p: 24_000)
+
+        paths = mesh_lod._generate_lod_glb_triplet_impl(src, out_dir, "torre", 0.4, 0.22, 500, 150, False, None, None)
+        assert [p.read_bytes() for p in paths] == [b"floor", b"collapse", b"collapse"]
+
     def test_docstring_promises_accept_seam_floor(self) -> None:
         from text3d.utils.mesh_lod import generate_lod_glb_triplet
 

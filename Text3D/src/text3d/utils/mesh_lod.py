@@ -113,10 +113,49 @@ def _load_glb_with_armatures(path: Path) -> tuple:
     mesh_objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     if not mesh_objs:
         raise ValueError(f"No mesh objects found in {path}")
-    # Usa a mesh com mais polígonos (mesh principal)
+    # A mesh com mais polígonos é a principal; as outras juntam-se a ela. Só
+    # exportar a principal deixava cair o musgo, as folhas, os vidros… de um
+    # modelo de várias meshes (as pedras musgosas do pool perdiam o musgo).
     mesh_obj = max(mesh_objs, key=lambda o: len(o.data.polygons))
     arm_objs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
+    if len(mesh_objs) > 1:
+        mesh_obj = _join_meshes(mesh_obj, mesh_objs)
     return mesh_obj, arm_objs
+
+
+def _armature_of(obj):
+    """O armature que deforma ``obj`` (modifier), ou None."""
+    for mod in obj.modifiers:
+        if mod.type == "ARMATURE" and mod.object is not None:
+            return mod.object
+    return None
+
+
+def _join_meshes(main, mesh_objs):
+    """Junta ``mesh_objs`` em ``main`` (mantém materiais, UVs e grupos de
+    vértices). Meshes deformadas por armatures diferentes ficam como estão
+    (e só a principal segue, como antes)."""
+    import bpy
+
+    def animated(obj):
+        while obj is not None:
+            if obj.animation_data is not None and obj.animation_data.action is not None:
+                return True
+            obj = obj.parent
+        return False
+
+    if any(animated(o) for o in mesh_objs):
+        log.warning("LOD: %d meshes com animação de objecto — só %s segue", len(mesh_objs), main.name)
+        return main
+    if len({_armature_of(o) for o in mesh_objs}) != 1:
+        log.warning("LOD: %d meshes com armatures diferentes — só %s segue", len(mesh_objs), main.name)
+        return main
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in mesh_objs:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = main
+    bpy.ops.object.join()
+    return bpy.context.view_layer.objects.active
 
 
 def _export_textured_glb(
@@ -684,23 +723,27 @@ def generate_lod_glb_triplet(
     if not 0 < lod2_ratio < lod1_ratio <= 1.0:
         raise ValueError("Esperado 0 < lod2_ratio < lod1_ratio <= 1.0")
 
-    input_path = Path(input_path)
+    from aigamekit_shared.gltf_decode import self_contained_glb
+
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     try:
-        return _generate_lod_glb_triplet_impl(
-            input_path,
-            output_dir,
-            basename,
-            lod1_ratio,
-            lod2_ratio,
-            min_faces_lod1,
-            min_faces_lod2,
-            meshfix,
-            texture_size_lod0,
-            target_faces,
-            rig_max_level,
-        )
+        # Texturas ao lado do GLB (``../_textures/…``): o simplify e o Blender
+        # trabalham em cópias temporárias, onde o uri já não resolve.
+        with self_contained_glb(input_path) as input_path:
+            return _generate_lod_glb_triplet_impl(
+                input_path,
+                output_dir,
+                basename,
+                lod1_ratio,
+                lod2_ratio,
+                min_faces_lod1,
+                min_faces_lod2,
+                meshfix,
+                texture_size_lod0,
+                target_faces,
+                rig_max_level,
+            )
     except ImportError:
         logging.getLogger(__name__).warning("bpy indisponível — generate_lod_glb_triplet ignorado")
         return []
@@ -817,6 +860,21 @@ def _generate_lod_glb_triplet_impl(
 
     input_path = Path(input_path)
     skinned = _glb_has_skins(input_path)
+    if not skinned and _glb_has_animations(input_path):
+        # Animação de nós (o sino que balança): o Blender funde/larga os nós
+        # animados. O meshoptimizer simplifica o documento inteiro e deixa a
+        # hierarquia, os nós e as animações como estão.
+        ladder = _node_animated_ladder(
+            input_path,
+            Path(output_dir),
+            basename,
+            lod1_ratio=lod1_ratio,
+            lod2_ratio=lod2_ratio,
+            min_faces_lod1=min_faces_lod1,
+            min_faces_lod2=min_faces_lod2,
+        )
+        if ladder:
+            return ladder
     # Skinned: nunca weld pré-simplify — funde verts com JOINTS/WEIGHTS diferentes.
     weld = not skinned
     n_source = glb_face_count(input_path)
@@ -918,7 +976,91 @@ def _generate_lod_glb_triplet_impl(
             )
             out_paths.append(path)
             prev_raw, prev_faces = raw, faces
+        if not skinned and prev_faces >= int(faces0 * _SEAM_FLOOR_STALL) and faces0 > target_lod1:
+            # Piso de costuras total: malhas talhadas (arestas duras e ilhas UV
+            # em quase todas as arestas, V/Tri > 2) não descem do lod0 no
+            # meshoptimizer. Sem rig, o COLLAPSE do Blender sobre a malha
+            # soldada (as UVs ficam por canto de face, as costuras pesam no
+            # custo) dá a ladder; texturas em mosaico não rasgam a esta distância.
+            log.info(
+                "LOD meshopt preso no piso de costuras (%d → %d faces) — lod1/lod2 por COLLAPSE",
+                faces0,
+                prev_faces,
+            )
+            collapse_dir = tmp / "collapse"
+            collapsed = _generate_lod_glb_triplet_bpy_collapse(
+                input_path,
+                collapse_dir,
+                basename,
+                lod1_ratio,
+                lod2_ratio,
+                min_faces_lod1,
+                min_faces_lod2,
+                meshfix,
+                texture_size_lod0,
+                None,
+                rig_max_level,
+            )
+            for level in (1, 2):
+                shutil.copy2(collapsed[level], out_paths[level])
         return out_paths
+
+
+def _glb_has_animations(path: Path) -> bool:
+    from .gltf_finish import _glb_json
+
+    meta = _glb_json(Path(path)) or {}
+    return bool(meta.get("animations"))
+
+
+def _node_animated_ladder(
+    input_path: Path,
+    output_dir: Path,
+    basename: str,
+    *,
+    lod1_ratio: float,
+    lod2_ratio: float,
+    min_faces_lod1: int,
+    min_faces_lod2: int,
+) -> list[Path]:
+    """LOD0..2 só com o meshoptimizer (``gltf-transform weld`` + ``simplify``):
+    nós, hierarquia, materiais e animações passam intactos. As texturas ficam
+    no tamanho do lod0 (o finish do pipeline comprime-as). Lista vazia quando
+    o CLI falta."""
+    import shutil
+
+    from .gltf_finish import glb_face_count, meshopt_simplify_glb
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    n = glb_face_count(input_path)
+    if n <= 0:
+        return []
+    lod0 = output_dir / f"{basename}_lod0.glb"
+    shutil.copy2(input_path, lod0)
+    paths = [lod0]
+    previous, previous_faces = lod0, n
+    for level, ratio, floor in ((1, lod1_ratio, min_faces_lod1), (2, lod2_ratio, min_faces_lod2)):
+        target = max(int(floor), int(n * ratio))
+        path = output_dir / f"{basename}_lod{level}.glb"
+        if previous_faces <= target:
+            shutil.copy2(previous, path)
+        else:
+            ok, faces, err = meshopt_simplify_glb(input_path, path, target_faces=target, weld=True)
+            if not ok:
+                log.info("LOD de nós animados: meshopt indisponível (%s)", err)
+                return []
+            if faces >= previous_faces:
+                shutil.copy2(previous, path)
+                faces = previous_faces
+            log.info("LOD%d (nós animados): %d → %d faces (alvo %d)", level, n, faces, target)
+            previous_faces = faces
+        previous = path
+        paths.append(path)
+    return paths
+
+
+# O lod2 do meshoptimizer acima desta fração do lod0: nada desceu.
+_SEAM_FLOOR_STALL = 0.9
 
 
 def _complete_ladder_bpy_from_lod0(

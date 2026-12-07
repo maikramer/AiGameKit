@@ -212,3 +212,57 @@ def test_finish_runs_dedup_prune_when_npx_available(tmp_path: Path) -> None:
     )
     # mesmo com input falhando, FinishResult deve ser retornado sem exception
     assert r is not None
+
+
+def test_finish_adds_missing_tangents_without_blender(tmp_path: Path, monkeypatch) -> None:
+    """NORMAL presente e só TANGENT em falta: `gltf-transform tangents`, sem o
+    roundtrip do Blender (que reamostrava os clips a 24 fps e largava a
+    animação de nós sem skin)."""
+    import json
+    import shutil
+    import struct
+
+    from text3d.utils import gltf_finish
+
+    doc = {
+        "asset": {"version": "2.0"},
+        "accessors": [
+            {"componentType": 5125, "count": 3, "type": "SCALAR"},
+            {"componentType": 5126, "count": 3, "type": "VEC3"},
+            {"componentType": 5126, "count": 3, "type": "VEC3"},
+            {"componentType": 5126, "count": 3, "type": "VEC2"},
+        ],
+        "meshes": [{"primitives": [{"indices": 0, "attributes": {"POSITION": 1, "NORMAL": 2, "TEXCOORD_0": 3}}]}],
+    }
+
+    def write(path: Path, data: dict) -> None:
+        raw = json.dumps(data).encode()
+        raw += b" " * (-len(raw) % 4)
+        header = struct.pack("<III", 0x46546C67, 2, 20 + len(raw))
+        path.write_bytes(header + struct.pack("<II", len(raw), 0x4E4F534A) + raw)
+
+    src = tmp_path / "in.glb"
+    write(src, doc)
+    calls: list[str] = []
+
+    def fake_run(subcmd, a, b, extra=None, **kwargs):
+        calls.append(subcmd)
+        if subcmd == "tangents":
+            tangent = json.loads(json.dumps(doc))
+            tangent["accessors"].append({"componentType": 5126, "count": 3, "type": "VEC4"})
+            tangent["meshes"][0]["primitives"][0]["attributes"]["TANGENT"] = 4
+            write(Path(b), tangent)
+        else:
+            shutil.copy2(a, b)
+        return True, ""
+
+    def no_blender(path):
+        raise AssertionError("o finish não devia passar pelo Blender")
+
+    monkeypatch.setattr(gltf_finish, "_run_gltf_transform", fake_run)
+    monkeypatch.setattr(gltf_finish, "_recalc_tangents_inplace", no_blender)
+    result = gltf_finish.gltf_transform_finish(
+        src, tmp_path / "out.glb", apply_uastc=False, apply_meshopt=False, apply_dedup=False, apply_prune=False
+    )
+    assert calls[0] == "tangents"
+    assert result.tangents_added
