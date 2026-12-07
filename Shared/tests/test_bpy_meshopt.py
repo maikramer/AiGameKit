@@ -29,11 +29,22 @@ def test_gltf_meshopt_export_kwargs_disabled() -> None:
 
 
 def test_gltf_import_supports_meshopt_version_gate() -> None:
-    with patch("aigamekit_shared.bpy_mesh.bpy_version_tuple", return_value=(5, 1, 2)):
-        assert gltf_import_supports_meshopt() is False
-    with patch("aigamekit_shared.bpy_mesh.bpy_version_tuple", return_value=(5, 2, 0)):
-        assert gltf_import_supports_meshopt() is True
-    with patch("aigamekit_shared.bpy_mesh.bpy_version_tuple", return_value=None):
+    with patch("aigamekit_shared.bpy_mesh._meshopt_bridge_loads", return_value=True):
+        with patch("aigamekit_shared.bpy_mesh.bpy_version_tuple", return_value=(5, 1, 2)):
+            assert gltf_import_supports_meshopt() is False
+        with patch("aigamekit_shared.bpy_mesh.bpy_version_tuple", return_value=(5, 2, 0)):
+            assert gltf_import_supports_meshopt() is True
+        with patch("aigamekit_shared.bpy_mesh.bpy_version_tuple", return_value=None):
+            assert gltf_import_supports_meshopt() is False
+
+
+def test_gltf_import_supports_meshopt_needs_the_bridge_library() -> None:
+    """A bpy 5.2 wheel without ``libbf_intern_meshopt_bridge.so`` cannot import
+    meshopt GLBs: the caller must decode them first."""
+    with (
+        patch("aigamekit_shared.bpy_mesh.bpy_version_tuple", return_value=(5, 2, 0)),
+        patch("aigamekit_shared.bpy_mesh._meshopt_bridge_loads", return_value=False),
+    ):
         assert gltf_import_supports_meshopt() is False
 
 

@@ -79,7 +79,7 @@ aigamekit-install = "aigamekit_shared.installer.unified:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-aigamekit_shared = ["data/*.yaml"]
+aigamekit_shared = ["data/*.yaml", "data/*.lock.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

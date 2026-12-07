@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import contextlib
 import ctypes
+import functools
 import logging
 from pathlib import Path
 from typing import Any
@@ -57,7 +58,37 @@ def gltf_import_supports_meshopt() -> bool:
     releases require decompressing via ``gltf-transform copy`` first.
     """
     ver = bpy_version_tuple()
-    return ver is not None and ver >= _MESHOPT_BPY_MIN
+    return ver is not None and ver >= _MESHOPT_BPY_MIN and _meshopt_bridge_loads()
+
+
+@functools.lru_cache(maxsize=1)
+def _meshopt_bridge_loads() -> bool:
+    """The importer's decoder is ``bpy/lib/libbf_intern_meshopt_bridge.so``;
+    the pip wheel can come without it (or without the system
+    ``libmeshoptimizer`` it links to), and the import then fails with
+    "Meshopt decoder library not found" — the GLB has to be decoded first."""
+    try:
+        import importlib.util
+
+        spec = importlib.util.find_spec("bpy")
+    except (ImportError, ValueError):
+        return False
+    if spec is None or not spec.submodule_search_locations:
+        return False
+    for root in spec.submodule_search_locations:
+        for name in (
+            "libbf_intern_meshopt_bridge.so",
+            "libbf_intern_meshopt_bridge.dylib",
+            "bf_intern_meshopt_bridge.dll",
+        ):
+            candidate = Path(root) / "lib" / name
+            if candidate.is_file():
+                try:
+                    ctypes.CDLL(str(candidate))
+                    return True
+                except OSError:
+                    return False
+    return False
 
 
 def meshopt_runtime_available() -> bool:

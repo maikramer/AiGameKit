@@ -58,6 +58,75 @@ def glb_extensions(path: str | Path) -> tuple[list[str], list[str]]:
     return used, required
 
 
+_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".ktx2": "image/ktx2"}
+
+
+def embed_external_resources(src: str | Path, dst: str | Path) -> bool:
+    """Write ``dst``: the GLB ``src`` with every image it references by ``uri``
+    (``../_textures/stone.png``) moved into its binary chunk.
+
+    A GLB whose textures live next to it stops working once it is copied to a
+    temporary folder: the importer resolves the uri against the new place and
+    the material comes out without images (the LODs of the pool's carved props
+    lost all their textures that way). Pure Python, no gltf-transform.
+
+    Returns False (and writes nothing) when ``src`` has no external image or
+    is not a GLB; raises ``FileNotFoundError`` for an image that is missing.
+    """
+    src, dst = Path(src), Path(dst)
+    data = src.read_bytes()
+    if data[:4] != b"glTF":
+        return False
+    version = struct.unpack_from("<I", data, 4)[0]
+    chunks: list[tuple[bytes, bytes]] = []
+    offset = 12
+    while offset + 8 <= len(data):
+        length, kind = struct.unpack_from("<I4s", data, offset)
+        chunks.append((kind, data[offset + 8 : offset + 8 + length]))
+        offset += 8 + length
+    doc = json.loads(next(body for kind, body in chunks if kind == b"JSON"))
+    external = [image for image in doc.get("images", []) if "uri" in image and not image["uri"].startswith("data:")]
+    if not external:
+        return False
+    if any("uri" in buffer for buffer in doc.get("buffers", [])):
+        return False  # an external .bin: not a layout this helper rewrites
+    binary = bytearray(next((body for kind, body in chunks if kind == b"BIN\0"), b""))
+    if not doc.get("buffers"):
+        doc["buffers"] = [{"byteLength": 0}]
+    from urllib.parse import unquote
+
+    for image in external:
+        path = (src.parent / unquote(image["uri"])).resolve()
+        payload = path.read_bytes()
+        binary.extend(b"\0" * (-len(binary) % 4))
+        doc.setdefault("bufferViews", []).append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(payload)})
+        binary.extend(payload)
+        image["bufferView"] = len(doc["bufferViews"]) - 1
+        image["mimeType"] = image.get("mimeType") or _MIME.get(path.suffix.lower(), "image/png")
+        del image["uri"]
+    binary.extend(b"\0" * (-len(binary) % 4))
+    doc["buffers"][0]["byteLength"] = len(binary)
+    text = json.dumps(doc, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    body = struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(binary), b"BIN\0") + bytes(binary)
+    dst.write_bytes(struct.pack("<4sII", b"glTF", version, 12 + len(body)) + body)
+    return True
+
+
+@contextmanager
+def self_contained_glb(path: str | Path) -> Iterator[Path]:
+    """Yield ``path``, or a temporary copy of it with its external images
+    embedded (see :func:`embed_external_resources`), safe to move or copy."""
+    src = Path(path).expanduser().resolve()
+    with tempfile.TemporaryDirectory(prefix="glb_embed_") as tmpdir:
+        embedded = Path(tmpdir) / src.name
+        if embed_external_resources(src, embedded):
+            log.info("gltf_decode: %s — imagens externas embutidas", src.name)
+            yield embedded
+        else:
+            yield src
+
+
 def run_gltf_transform(subcmd: str, src: Path, dst: Path) -> tuple[bool, str]:
     """Run ``npx @gltf-transform/cli <subcmd> src dst``.
 

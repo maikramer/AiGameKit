@@ -83,6 +83,16 @@ def transfer_vgroup_weights_kdtree(src_mesh: Any, tgt_mesh: Any) -> int:
     src_m = np.asarray(src_mesh.matrix_world, dtype=np.float64)
     src_world = src_local.reshape(n_src, 3).astype(np.float64) @ src_m[:3, :3].T + src_m[:3, 3]
 
+    # Sculpted donors can supply the original paint-space surface as a zero-weight
+    # shape key. Correspondence uses that surface, while the result uses the sculpt.
+    paint_rest = src_me.shape_keys and src_me.shape_keys.key_blocks.get("AiGameKitPaintRest")
+    if paint_rest is not None:
+        original = np.empty_like(src_local)
+        paint_rest.data.foreach_get("co", original)
+        reference = original.reshape(-1, 3) @ src_m[:3, :3].T + src_m[:3, 3]
+        sculpt_delta = src_world - reference
+        src_world = reference
+
     tgt_local = np.empty(n_tgt * 3, dtype=np.float32)
     tgt_me.vertices.foreach_get("co", tgt_local)
     tgt_m = np.asarray(tgt_mesh.matrix_world, dtype=np.float64)
@@ -106,6 +116,14 @@ def transfer_vgroup_weights_kdtree(src_mesh: Any, tgt_mesh: Any) -> int:
             kd.insert(co, i)
         kd.balance()
         nearest_idx = [kd.find(co)[1] for co in tgt_world.tolist()]
+
+    if paint_rest is not None:
+        displacement = sculpt_delta[nearest_idx] @ np.linalg.inv(tgt_m[:3, :3]).T
+        coordinates = tgt_local.reshape(-1, 3) + displacement
+        tgt_me.vertices.foreach_set("co", coordinates.astype(np.float32).ravel())
+        if tgt_me.has_custom_normals:
+            tgt_me.normals_split_custom_set([(0, 0, 0)] * len(tgt_me.loops))
+        tgt_me.update()
 
     tgt_groups_by_src_idx: list[Any] = []
     for g in src_mesh.vertex_groups:
@@ -292,6 +310,7 @@ def transfer_skin_to_mesh(
     output_glb: Path,
     *,
     animation_source: Path | None = None,
+    target_facing: str | None = None,
 ) -> SkinTransferResult:
     """Bind ``target_glb`` mesh to skeleton from ``source_glb``.
 
@@ -323,6 +342,18 @@ def transfer_skin_to_mesh(
     if not tgt_candidates:
         raise ValueError(f"Target GLB has no mesh: {target_glb}")
     tgt = max(tgt_candidates, key=lambda o: len(o.data.polygons))
+
+    if target_facing:
+        import math
+
+        from mathutils import Matrix
+
+        # Work in the same rest-world coordinates as the authored template, even
+        # when the painter and the engine use different forward axes.
+        yaw = {"+x": -90, "-x": 90, "+z": 0, "-z": 180}[target_facing]
+        matrix = tgt.matrix_world.copy()
+        tgt.data.transform(matrix.inverted() @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ matrix)
+        tgt.data.update()
 
     assigned = transfer_vgroup_weights_kdtree(src_mesh, tgt)
     if assigned == 0:

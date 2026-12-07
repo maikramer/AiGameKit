@@ -113,3 +113,45 @@ class TestBpyReadableGlb:
                 assert readable != path.resolve()
                 assert readable.read_bytes() == b"decoded"
             assert not readable.exists()
+
+
+def test_embed_external_resources_moves_images_into_the_glb(tmp_path) -> None:
+    """A GLB whose images live next to it (``../_textures/x.png``) keeps them
+    when copied elsewhere: the uris become buffer views of the BIN chunk."""
+    import json
+    import struct
+
+    from aigamekit_shared.gltf_decode import embed_external_resources, self_contained_glb
+
+    textures = tmp_path / "_textures"
+    textures.mkdir()
+    (textures / "stone.png").write_bytes(b"\x89PNG fake")
+    models = tmp_path / "models"
+    models.mkdir()
+    doc = {
+        "asset": {"version": "2.0"},
+        "buffers": [{"byteLength": 4}],
+        "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 4}],
+        "images": [{"uri": "../_textures/stone.png"}],
+    }
+    text = json.dumps(doc).encode()
+    text += b" " * (-len(text) % 4)
+    body = struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", 4, b"BIN\0") + b"abcd"
+    src = models / "rock.glb"
+    src.write_bytes(struct.pack("<4sII", b"glTF", 2, 12 + len(body)) + body)
+
+    dst = tmp_path / "out.glb"
+    assert embed_external_resources(src, dst)
+    data = dst.read_bytes()
+    length = struct.unpack_from("<I", data, 12)[0]
+    out = json.loads(data[20 : 20 + length])
+    image = out["images"][0]
+    assert "uri" not in image and image["mimeType"] == "image/png"
+    view = out["bufferViews"][image["bufferView"]]
+    binary = data[20 + length + 8 :]
+    assert binary[:4] == b"abcd"
+    assert binary[view["byteOffset"] : view["byteOffset"] + view["byteLength"]] == b"\x89PNG fake"
+    assert out["buffers"][0]["byteLength"] == len(binary)
+    # Nothing to embed: the original path comes back untouched.
+    with self_contained_glb(dst) as same:
+        assert same == dst.resolve()

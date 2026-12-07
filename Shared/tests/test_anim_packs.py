@@ -46,3 +46,11 @@ class TestExpandAnimPacks:
     def test_tokens_documented(self) -> None:
         for token in ("quaternius", "quaternius2", "villager", "both", "all"):
             assert token in ANIM_PACK_TOKENS
+
+
+def test_animal_pack_is_species_specific():
+    assert expand_anim_packs("Quaternius-Animals:Fox") == ["quaternius-animals:fox"]
+    assert "quaternius-animals" not in expand_anim_packs("all")
+    for invalid in ("quaternius-animals:hare", "both,quaternius-animals:wolf"):
+        with pytest.raises(AnimPackError):
+            expand_anim_packs(invalid)

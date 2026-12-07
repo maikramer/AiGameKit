@@ -19,6 +19,8 @@ A expansão devolve uma lista ordenada e sem duplicados de chaves de pack
 
 from __future__ import annotations
 
+from .animal_pack import PACK as ANIMAL_PACK, catalog as animal_catalog
+
 # Packs individuais (chaves válidas para fetch_itch_pack / perfis retarget).
 ANIM_PACK_SINGLES: tuple[str, ...] = ("quaternius", "quaternius2", "villager")
 # Aliases compostos aceites na gramática. ``all`` corre o villager PRIMEIRO:
@@ -30,7 +32,7 @@ ANIM_PACK_ALIASES: dict[str, tuple[str, ...]] = {
     "all": ("villager", "quaternius", "quaternius2"),
 }
 # Tudo o que se pode escrever num --anim-pack (para mensagens de erro).
-ANIM_PACK_TOKENS: tuple[str, ...] = ANIM_PACK_SINGLES + tuple(ANIM_PACK_ALIASES)
+ANIM_PACK_TOKENS: tuple[str, ...] = ANIM_PACK_SINGLES + (ANIMAL_PACK,) + tuple(ANIM_PACK_ALIASES)
 
 
 class AnimPackError(ValueError):
@@ -57,6 +59,12 @@ def expand_anim_packs(value: str) -> list[str]:
     for token in tokens:
         if token in ANIM_PACK_ALIASES:
             out.extend(ANIM_PACK_ALIASES[token])
+        elif token.split(":")[0] == ANIMAL_PACK:
+            if len(tokens) != 1:
+                raise AnimPackError("O pack animal usa um único rig por vez.")
+            if ":" in token and token.split(":", 1)[1] not in animal_catalog()["animals"]:
+                raise AnimPackError(f"Espécie desconhecida em {token!r}")
+            out.append(token)
         elif token in ANIM_PACK_SINGLES:
             out.append(token)
         else:
