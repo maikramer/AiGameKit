@@ -179,19 +179,35 @@ class IsolatedDetail:
             baixo = melhor): ``band_max - band_p99`` do passa-bando.
         band_max: Maior destaque pontual (média do passa-bando numa vizinhança).
         band_p99: Percentil 99 do mesmo mapa — o "normal" da textura.
+        chroma_spot: Razão cromática de mancha isolada (deteta manchas redondas
+            arco-íris/azuis/rosa de attention-sink do SD1.5 mesmo em texturas
+            de baixo contraste; limpas <= 2,7, com mancha >= 3,1).
+        chroma_max: Máximo da anomalia cromática local.
+        chroma_p99: Percentil 99 da anomalia cromática local.
     """
 
     spot: float
     band_max: float
     band_p99: float
+    chroma_spot: float = 0.0
+    chroma_max: float = 0.0
+    chroma_p99: float = 0.0
 
     def summary(self) -> str:
         """Resume a métrica numa linha legível."""
-        return f"Isolated detail: spot={self.spot:.4f} (max={self.band_max:.4f}, p99={self.band_p99:.4f})"
+        return (
+            f"Isolated detail: spot={self.spot:.4f} (max={self.band_max:.4f}, p99={self.band_p99:.4f}), "
+            f"chroma_spot={self.chroma_spot:.2f}"
+        )
 
     def to_dict(self) -> dict[str, float]:
         """Converte o relatório num dicionário (serializável em JSON)."""
-        return asdict(self)
+        out = {"spot": self.spot, "band_max": self.band_max, "band_p99": self.band_p99}
+        if self.chroma_spot > 0.0 or self.chroma_max > 0.0:
+            out["chroma_spot"] = self.chroma_spot
+            out["chroma_max"] = self.chroma_max
+            out["chroma_p99"] = self.chroma_p99
+        return out
 
 
 def _box_blur_circular(values: numpy.ndarray, radius: int) -> numpy.ndarray:
@@ -258,16 +274,224 @@ def score_isolated_detail(image: Path | Image.Image) -> IsolatedDetail:
 
     small = _box_blur_circular(arr, radius(_SMALL_RADIUS_1024))
     large = _box_blur_circular(arr, radius(_LARGE_RADIUS_1024))
-    band = numpy.abs(small - large).max(axis=2)
+    diff = small - large
+    band = numpy.abs(diff).max(axis=2)
     pooled = _box_blur_circular(band, radius(_POOL_RADIUS_1024))
 
     band_max = float(pooled.max())
     band_p99 = float(numpy.percentile(pooled, 99.0))
+
+    # Anomalia cromática isolada: manchas redondas arco-íris/azul/magenta do
+    # SD1.5 fogem muito da croma local mesmo quando a amplitude RGB fica < 0.12.
+    chroma = numpy.maximum(
+        numpy.maximum(numpy.abs(diff[..., 0] - diff[..., 1]), numpy.abs(diff[..., 1] - diff[..., 2])),
+        numpy.abs(diff[..., 0] - diff[..., 2]),
+    )
+    chroma_pool = _box_blur_circular(chroma, radius(8))
+    chroma_max = float(chroma_pool.max())
+    chroma_p99 = float(numpy.percentile(chroma_pool, 99.0))
+    chroma_med = float(numpy.median(chroma_pool))
+    chroma_spot = max(0.0, (chroma_max - chroma_med) / (chroma_p99 - chroma_med + 0.004))
+
     return IsolatedDetail(
         spot=max(0.0, band_max - band_p99),
         band_max=band_max,
         band_p99=band_p99,
+        chroma_spot=chroma_spot,
+        chroma_max=chroma_max,
+        chroma_p99=chroma_p99,
     )
+
+
+# ---------------------------------------------------------------------------
+# Deteção e cura toroidal de manchas redondas (attention-sink SD1.5)
+# ---------------------------------------------------------------------------
+
+_DEFAULT_CHROMA_SPOT_THRESHOLD = 3.1
+_DEFAULT_MIN_CHROMA_ABS = 0.024
+
+
+def _chromatic_anomaly_map(arr: numpy.ndarray) -> tuple[numpy.ndarray, float, float, float]:
+    """Mapa de anomalia cromática circular e estatísticas ``(ratio_map, med, p99, scale)``."""
+    shortest = min(arr.shape[0], arr.shape[1])
+    scale = shortest / 1024.0
+
+    def rad(base: int) -> int:
+        return max(1, round(base * scale))
+
+    small = _box_blur_circular(arr, rad(_SMALL_RADIUS_1024))
+    large = _box_blur_circular(arr, rad(_LARGE_RADIUS_1024))
+    diff = small - large
+    chroma = numpy.maximum(
+        numpy.maximum(numpy.abs(diff[..., 0] - diff[..., 1]), numpy.abs(diff[..., 1] - diff[..., 2])),
+        numpy.abs(diff[..., 0] - diff[..., 2]),
+    )
+    pooled = _box_blur_circular(chroma, rad(8))
+    med = float(numpy.median(pooled))
+    p99 = float(numpy.percentile(pooled, 99.0))
+    denom = (p99 - med) + 0.004
+    ratio_map = numpy.maximum(0.0, (pooled - med) / denom)
+    return ratio_map, pooled, med, p99
+
+
+def detect_artifact_spots(
+    image: Path | Image.Image,
+    *,
+    chroma_threshold: float = _DEFAULT_CHROMA_SPOT_THRESHOLD,
+    min_chroma_abs: float = _DEFAULT_MIN_CHROMA_ABS,
+    max_spots: int = 8,
+) -> list[tuple[int, int, int]]:
+    """Deteta manchas redondas cromáticas isoladas (artefactos de attention-sink SD1.5).
+
+    Localiza picos compactos no mapa de anomalia cromática em coordenadas
+    toroidais (respeita manchas exatamente em cima da costura). Só aceita
+    manchas compactas (< 2% da área da imagem) para nunca tocar em padrões
+    legítimos.
+
+    Returns:
+        Lista de ``(cy, cx, radius)`` em pixéis.
+    """
+    arr = _to_rgb_array(image).astype(numpy.float32) / 255.0
+    h, w = arr.shape[0], arr.shape[1]
+    if min(h, w) < 32:
+        return []
+
+    ratio_map, pooled, _med, _p99 = _chromatic_anomaly_map(arr)
+    min_r = max(14, round(min(h, w) * 0.022))
+    max_r = max(min_r + 4, round(min(h, w) * 0.065))
+
+    work = ratio_map.copy()
+    spots: list[tuple[int, int, int]] = []
+    yy_all, xx_all = numpy.ogrid[:h, :w]
+
+    for _ in range(max_spots):
+        idx = int(numpy.argmax(work))
+        cy, cx = divmod(idx, w)
+        peak = float(work[cy, cx])
+        if peak < chroma_threshold or float(pooled[cy, cx]) < min_chroma_abs:
+            break
+
+        # Distância toroidal ao pico para medir o raio real da mancha + halo.
+        dy = numpy.minimum(numpy.abs(yy_all - cy), h - numpy.abs(yy_all - cy))
+        dx = numpy.minimum(numpy.abs(xx_all - cx), w - numpy.abs(xx_all - cx))
+        dist = numpy.sqrt(dy * dy + dx * dx)
+
+        # Estima o raio pelo contorno acima de 40% do pico (piso 1.6x).
+        thr = max(1.6, peak * 0.40)
+        blob = (work >= thr) & (dist <= max_r)
+        area = int(blob.sum())
+        if area > int(0.02 * h * w):
+            # Região demasiado grande — não é mancha pontual; suprimir e continuar.
+            work[dist <= max_r] = 0.0
+            continue
+
+        est_r = round(float(numpy.sqrt(max(area, 1) / numpy.pi)))
+        # Margem extra para apanhar todo o halo difuso do VAE.
+        heal_r = min(max_r, max(min_r, round(est_r * 1.9 + 8)))
+        spots.append((cy, cx, heal_r))
+        work[dist <= heal_r * 1.4] = 0.0
+
+    return spots
+
+
+def heal_spots(
+    image: Image.Image,
+    *,
+    chroma_threshold: float = _DEFAULT_CHROMA_SPOT_THRESHOLD,
+    min_chroma_abs: float = _DEFAULT_MIN_CHROMA_ABS,
+) -> tuple[Image.Image, int]:
+    """Remove manchas redondas cromáticas por clonagem toroidal com mistura C¹.
+
+    Para cada mancha detetada por :func:`detect_artifact_spots`, procura um
+    retalho limpo na mesma textura (comparando o anel exterior à volta da
+    mancha com retalhos deslocados em coordenadas toroidais — preserva a
+    continuidade do veio e a costura exacta 100% tileable), acerta o tom médio
+    no anel de fronteira e aplica uma mistura radial suave em cosseno.
+
+    Returns:
+        Tuple ``(imagem_curada, num_manchas_curadas)``.
+    """
+    rgb = image if image.mode == "RGB" else image.convert("RGB")
+    spots = detect_artifact_spots(rgb, chroma_threshold=chroma_threshold, min_chroma_abs=min_chroma_abs)
+    if not spots:
+        return rgb, 0
+
+    arr = numpy.asarray(rgb, dtype=numpy.float32).copy()
+    h, w = arr.shape[0], arr.shape[1]
+
+    # Marca zonas proibidas (todas as manchas detetadas) para não clonar uma mancha noutra.
+    yy_all, xx_all = numpy.ogrid[:h, :w]
+    forbidden = numpy.zeros((h, w), dtype=bool)
+    for cy, cx, r in spots:
+        dy = numpy.minimum(numpy.abs(yy_all - cy), h - numpy.abs(yy_all - cy))
+        dx = numpy.minimum(numpy.abs(xx_all - cx), w - numpy.abs(xx_all - cx))
+        forbidden |= (dy * dy + dx * dx) <= (r * 1.35) ** 2
+
+    # Candidatos de deslocamento: privilegia deslocamentos ao longo do veio
+    # (verticais e horizontais puros) + diagonais para padrões isotrópicos.
+    healed = 0
+    for cy, cx, r in spots:
+        ring_out = r + max(6, r // 3)
+        offs = numpy.arange(-ring_out, ring_out + 1)
+        oy, ox = numpy.meshgrid(offs, offs, indexing="ij")
+        dist = numpy.sqrt(oy * oy + ox * ox)
+        inner_mask = dist <= r
+        ring_mask = (dist > r) & (dist <= ring_out)
+        if not ring_mask.any():
+            continue
+
+        ty = (cy + oy) % h
+        tx = (cx + ox) % w
+        target_patch = arr[ty, tx]
+        target_ring = target_patch[ring_mask]
+        target_ring_mean = target_ring.mean(axis=0)
+
+        step = max(r * 2 + 12, min(h, w) // 8)
+        candidates: list[tuple[int, int]] = []
+        for mult in (1, 2, 3, 4):
+            d = mult * step
+            candidates.extend([(d, 0), (-d, 0), (0, d), (0, -d)])
+            if mult <= 2:
+                candidates.extend([(d, d), (-d, d), (d, -d), (-d, -d)])
+
+        best_score = float("inf")
+        best_donor: numpy.ndarray | None = None
+        for sy, sx in candidates:
+            dy_c = (cy + sy) % h
+            dx_c = (cx + sx) % w
+            if forbidden[dy_c, dx_c]:
+                continue
+            cand_y = (dy_c + oy) % h
+            cand_x = (dx_c + ox) % w
+            if forbidden[cand_y[inner_mask], cand_x[inner_mask]].any():
+                continue
+            donor = arr[cand_y, cand_x]
+            donor_ring = donor[ring_mask]
+            donor_mean = donor_ring.mean(axis=0)
+            # Compara estrutura no anel após compensar a pequena diferença de luz global.
+            err = float(((donor_ring - donor_mean) - (target_ring - target_ring_mean)).__pow__(2).mean())
+            # Penaliza ligeiramente saltos de cor muito grandes para escolher zona semelhante.
+            color_pen = float(((donor_mean - target_ring_mean) ** 2).mean()) * 0.25
+            score = err + color_pen
+            if score < best_score:
+                best_score = score
+                best_donor = donor - donor_mean + target_ring_mean
+
+        if best_donor is None:
+            continue
+
+        # Máscara radial C¹: 1 no núcleo (<= 0.62 r), transição em meio-cosseno até r.
+        core = r * 0.62
+        t = numpy.clip((dist - core) / max(r - core, 1.0), 0.0, 1.0)
+        alpha = (0.5 * (1.0 + numpy.cos(numpy.pi * t))).astype(numpy.float32)
+        alpha[dist >= r] = 0.0
+        alpha3 = alpha[..., None]
+
+        blended = target_patch * (1.0 - alpha3) + best_donor * alpha3
+        arr[ty, tx] = numpy.clip(blended, 0.0, 255.0)
+        healed += 1
+
+    return Image.fromarray(arr.round().astype("uint8"), mode="RGB"), healed
 
 
 # ---------------------------------------------------------------------------

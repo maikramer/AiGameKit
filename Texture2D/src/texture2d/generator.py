@@ -55,7 +55,7 @@ from .prompt_enhancer import (
     enhance_ground_prompt,
     looks_like_ground,
 )
-from .tileability import score_isolated_detail, score_structure, score_tileability
+from .tileability import heal_spots, score_isolated_detail, score_structure, score_tileability
 from .utils import validate_params, validate_prompt
 
 _logger = Logger()
@@ -73,7 +73,8 @@ DEFAULT_GUIDANCE = 7.0  # CFG real (o FLUX distilled usava 3.5 — baixo demais 
 DEFAULT_STEPS = 30
 DEFAULT_RESOLUTION = 512  # Resolução nativa do SD1.5.
 DEFAULT_REFINE_STEPS = 12  # Refine do hires (target > 512²).
-REFINE_STRENGTH = 0.55  # Denoise parcial do refine (hires-fix clássico: 0.5-0.6).
+REFINE_STRENGTH = 0.50  # Denoise parcial do refine sobre latent upscale (fallback).
+HIRES_PIXEL_STRENGTH = 0.42  # Denoise parcial sobre pixel-space Lanczos hires (mais nítido).
 
 # Seamless: fração de steps com padding normal + noise rolling antes de ligar o
 # circular (receita pattern-diffusion: ~80%).
@@ -98,6 +99,7 @@ _AXIS_DOMINANCE_RATIO = 1.5
 # (:func:`_gate_values`) e o limiar de ``max_<nome>``.
 GATE_LABELS = {
     "isolated_detail": "Pormenor isolado",
+    "chroma_spot": "Mancha cromática",
     "banding": "Bandas por eixo",
     "tail_ratio": "Cauda pesada",
 }
@@ -230,6 +232,8 @@ def _gate_values(metadata: dict[str, Any]) -> dict[str, float]:
     detail = metadata.get("isolated_detail")
     if isinstance(detail, dict):
         values["isolated_detail"] = float(detail["spot"])
+        if "chroma_spot" in detail:
+            values["chroma_spot"] = float(detail["chroma_spot"])
     banding = metadata.get("banding")
     if isinstance(banding, dict):
         values["banding"] = max(float(banding["rows"]), float(banding["cols"]))
@@ -237,6 +241,49 @@ def _gate_values(metadata: dict[str, Any]) -> dict[str, float]:
     if isinstance(tail, dict):
         values["tail_ratio"] = max(float(tail["high"]), float(tail["low"]))
     return values
+
+
+def despike_latents(latents: Any, *, radius: int = 3, z_threshold: float = 4.8) -> tuple[Any, int]:
+    """Suprime picos espaciais isolados (attention-sink) no espaço latente SD1.5.
+
+    Em texturas uniformes, a self-attention do SD1.5 tende a despejar energia
+    num ou dois píxeis latentes isolados (``|z| >> 4``), que o VAE depois
+    dilata em manchas redondas arco-íris/azuis/rosa de 30-60 px. Comparar cada
+    píxel latente com a mediana circular da sua vizinhança ``(2r+1)²`` e
+    substituir **apenas** os outliers acima de ``z_threshold`` elimina as
+    manchas na origem sem tocar no grão legítimo da textura.
+
+    Returns:
+        Tuple ``(latents_limpos, num_picos_removidos)``.
+    """
+    import torch
+    import torch.nn.functional as F
+
+    if latents.dim() != 4 or min(latents.shape[2], latents.shape[3]) < 2 * radius + 1:
+        return latents, 0
+
+    b, c, h, w = latents.shape
+    x = latents.float()
+    k = 2 * radius + 1
+    padded = F.pad(x, (radius, radius, radius, radius), mode="circular")
+    # (B, C * k * k, H * W) -> (B, C, k*k, H, W)
+    patches = F.unfold(padded, kernel_size=k).view(b, c, k * k, h, w)
+    local_med = patches.median(dim=2).values
+    local_mad = (patches - local_med.unsqueeze(2)).abs().median(dim=2).values
+    global_std = x.std(dim=(2, 3), keepdim=True).clamp(min=0.25)
+    sigma = torch.maximum(1.4826 * local_mad, torch.maximum(0.25 * global_std, torch.full_like(local_mad, 0.35)))
+    z_max = ((x - local_med).abs() / sigma).amax(dim=1, keepdim=True)  # (B, 1, H, W)
+
+    # Só atua em picos espaciais compactos (< 1.5% dos latentes) para nunca
+    # achatar estruturas legítimas de alto contraste.
+    mask = z_max > z_threshold
+    count = int(mask.sum().item())
+    if count == 0 or count > max(4, int(0.015 * h * w)):
+        return latents, 0
+
+    # Substitui apenas os píxeis fora da curva pela mediana circular da vizinhança.
+    cleaned = torch.where(mask.expand_as(x), local_med, x)
+    return cleaned.to(latents.dtype), count
 
 
 class TextureGenerator(DiffusionGeneratorBase):
@@ -548,6 +595,128 @@ class TextureGenerator(DiffusionGeneratorBase):
             latents.dtype
         )
 
+    @staticmethod
+    def _pixel_upscale_circular(image: Image.Image, target_w: int, target_h: int) -> Image.Image:
+        """Upscale Lanczos circular-aware + realce subtil de nitidez no espaço-píxel.
+
+        Mantém a costura toroidal exacta (pad circular antes do Lanczos e do
+        unsharp mask) e preserva muito mais estrutura de grão/veio do que a
+        interpolação bilinear no espaço latente.
+        """
+        import numpy
+
+        rgb = image if image.mode == "RGB" else image.convert("RGB")
+        arr = numpy.asarray(rgb, dtype=numpy.uint8)
+        h, w = arr.shape[0], arr.shape[1]
+        pad = min(32, h // 4, w // 4)
+        if pad >= 4:
+            padded = numpy.pad(arr, ((pad, pad), (pad, pad), (0, 0)), mode="wrap")
+            scale_x = target_w / w
+            scale_y = target_h / h
+            up_w = round((w + 2 * pad) * scale_x)
+            up_h = round((h + 2 * pad) * scale_y)
+            up = Image.fromarray(padded, mode="RGB").resize((up_w, up_h), Image.Resampling.LANCZOS)
+            ox = round(pad * scale_x)
+            oy = round(pad * scale_y)
+            out = up.crop((ox, oy, ox + target_w, oy + target_h))
+        else:
+            out = rgb.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+        # Unsharp mask toroidal suave (amount=0.32) para devolver nitidez antes do refine.
+        out_f = numpy.asarray(out, dtype=numpy.float32)
+        from .tileability import _box_blur_circular
+
+        blur = _box_blur_circular(out_f, 2)
+        sharpened = numpy.clip(out_f + 0.32 * (out_f - blur), 0.0, 255.0)
+        return Image.fromarray(sharpened.round().astype("uint8"), mode="RGB")
+
+    def _upscale_latents_for_hires(
+        self,
+        pipe: Any,
+        latents: Any,
+        *,
+        width: int,
+        height: int,
+        seamless_mode: str,
+    ) -> tuple[Any, bool]:
+        """Upscale para hires: prefere espaço-píxel circular (Lanczos + re-encode VAE).
+
+        A interpolação bilinear no espaço latente borra o grão fino do SD1.5;
+        decodificar à nativa, ampliar com Lanczos circular + unsharp suave e
+        re-codificar no VAE preserva muito mais definição para o refine. Cai
+        automaticamente para :meth:`_circular_upscale_latents` em mocks/VAEs
+        sem ``encode``.
+
+        Returns:
+            Tuple ``(latents_ampliados, usou_pixel_hires)``.
+        """
+        import numpy
+        import torch
+
+        target_h, target_w = height // 8, width // 8
+        vae = getattr(pipe, "vae", None)
+        can_pixel = (
+            vae is not None
+            and callable(getattr(vae, "encode", None))
+            and hasattr(pipe, "image_processor")
+            and getattr(vae, "config", None) is not None
+        )
+        if can_pixel:
+            try:
+                gen_h, gen_w = latents.shape[2] * 8, latents.shape[3] * 8
+                native_img, _ = self._decode_latents(pipe, latents, width=gen_w, height=gen_h, vae_tiling=False)
+                if seamless_mode != "off":
+                    up_img = self._pixel_upscale_circular(native_img, width, height)
+                else:
+                    up_img = native_img.resize((width, height), Image.Resampling.LANCZOS)
+
+                arr = numpy.asarray(up_img.convert("RGB"), dtype=numpy.float32) / 127.5 - 1.0
+                tensor = torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0).to(device=latents.device)
+                scaling = float(getattr(vae.config, "scaling_factor", 0.18215))
+
+                # Re-encode em bf16/fp32 quando o VAE corre em fp16 a >768² para evitar overflow.
+                orig_dtype = (
+                    next((p.dtype for p in vae.parameters()), latents.dtype)
+                    if hasattr(vae, "parameters")
+                    else latents.dtype
+                )
+                enc_dtype = orig_dtype
+                if self.device.startswith("cuda") and orig_dtype == torch.float16:
+                    if not self._vae_swapped:
+                        enc_dtype = torch.float32
+                    elif max(width, height) > 768 and torch.cuda.is_available() and torch.cuda.is_bf16_supported():
+                        enc_dtype = torch.bfloat16
+
+                swapped_dtype = enc_dtype != orig_dtype
+                if swapped_dtype:
+                    vae.to(enc_dtype)
+                try:
+                    vae.disable_tiling()
+                    encoded = vae.encode(tensor.to(enc_dtype))
+                    dist = getattr(encoded, "latent_dist", None)
+                    if dist is None:
+                        raise TypeError("VAE encode sem latent_dist")
+                    up_latents = (dist.mean * scaling).to(device=latents.device, dtype=latents.dtype)
+                finally:
+                    if swapped_dtype:
+                        vae.to(orig_dtype)
+                if up_latents.shape[2:] == (target_h, target_w):
+                    return up_latents, True
+            except Exception as exc:
+                self._log(f"Hires pixel-space indisponível ({type(exc).__name__}: {exc}); fallback latent upscale")
+
+        if seamless_mode != "off":
+            return self._circular_upscale_latents(latents, target_h, target_w), False
+        return (
+            torch.nn.functional.interpolate(
+                latents,
+                size=(target_h, target_w),
+                mode="bilinear",
+                align_corners=False,
+            ),
+            False,
+        )
+
     # ---------------------------------------------------------------- refine
 
     def _refine_latents(
@@ -565,11 +734,12 @@ class TextureGenerator(DiffusionGeneratorBase):
         progress_total: int,
         progress_offset: int,
     ) -> Any:
-        """Hires-fix: upscale do latent já feito; refine com denoise parcial.
+        """Hires-fix: refine com denoise parcial sobre o latent ampliado.
 
-        ``add_noise`` no timestep correspondente a ``REFINE_STRENGTH`` e loop
-        standard (CFG manual) a partir daí — o conteúdo sobrevive e ganha detalhe
-        à resolução-alvo, mantendo o toro (convs circulares ativas no modo late).
+        Usa ``DPMSolverMultistep(karras)`` quando disponível (o noise rolling
+        já terminou na fase principal e as convs circulares estão ligadas —
+        DPM++ produz detalhes muito mais nítidos que DDIM em poucos passos) e
+        executa exactamente ``refine_steps`` passos efectivos de denoise.
         """
         import torch
 
@@ -586,36 +756,46 @@ class TextureGenerator(DiffusionGeneratorBase):
         )
         embeds = torch.cat([negative_embeds, prompt_embeds]) if do_cfg else prompt_embeds
 
-        scheduler = pipe.scheduler
-        scheduler.set_timesteps(refine_steps, device=latents.device)
-        timesteps = scheduler.timesteps
-        start = int(len(timesteps) * (1.0 - REFINE_STRENGTH))
-        start = min(max(start, 0), max(len(timesteps) - 1, 0))
-        if start < 1:
-            start = 1  # refine de 0 steps = manter o upscale puro
+        # No refine não há noise rolling → DPM++ Karras é mais nítido que DDIM.
+        prev_scheduler = pipe.scheduler
+        dpm = getattr(self, "_dpm_scheduler", None)
+        if dpm is not None and prev_scheduler is not dpm:
+            pipe.scheduler = dpm
 
-        noise = torch.randn(latents.shape, generator=generator, device=latents.device, dtype=latents.dtype)
-        t_start = timesteps[start]
-        if t_start.dim() == 0:
-            t_start = t_start.reshape(1)  # add_noise espera 1-D (um t por amostra)
-        latents = scheduler.add_noise(latents, noise, t_start)
+        strength = HIRES_PIXEL_STRENGTH if getattr(self, "_last_hires_pixel", False) else REFINE_STRENGTH
+        try:
+            scheduler = pipe.scheduler
+            effective = max(1, int(refine_steps))
+            total_sched = max(effective + 1, round(effective / max(strength, 0.1)))
+            scheduler.set_timesteps(total_sched, device=latents.device)
+            timesteps = scheduler.timesteps
+            start = max(1, len(timesteps) - effective)
 
-        for i, t in enumerate(timesteps[start:], start=start):
-            if should_abort is not None and should_abort():
-                raise GenerationAborted("cancelled during refine")
-            lat_in = torch.cat([latents] * 2) if do_cfg else latents
-            lat_in = scheduler.scale_model_input(lat_in, t)
-            noise_pred = pipe.unet(lat_in, t, encoder_hidden_states=embeds).sample
-            if do_cfg:
-                n_uncond, n_text = noise_pred.chunk(2)
-                noise_pred = n_uncond + guidance_scale * (n_text - n_uncond)
-            latents = scheduler.step(noise_pred, t, latents).prev_sample
-            if on_step is not None:
-                import contextlib
+            noise = torch.randn(latents.shape, generator=generator, device=latents.device, dtype=latents.dtype)
+            t_start = timesteps[start]
+            if t_start.dim() == 0:
+                t_start = t_start.reshape(1)  # add_noise espera 1-D (um t por amostra)
+            latents = scheduler.add_noise(latents, noise, t_start)
 
-                with contextlib.suppress(Exception):
-                    on_step(progress_offset + (i - start) + 1, progress_total)
-        return latents
+            for i, t in enumerate(timesteps[start:], start=start):
+                if should_abort is not None and should_abort():
+                    raise GenerationAborted("cancelled during refine")
+                lat_in = torch.cat([latents] * 2) if do_cfg else latents
+                lat_in = scheduler.scale_model_input(lat_in, t)
+                noise_pred = pipe.unet(lat_in, t, encoder_hidden_states=embeds).sample
+                if do_cfg:
+                    n_uncond, n_text = noise_pred.chunk(2)
+                    noise_pred = n_uncond + guidance_scale * (n_text - n_uncond)
+                latents = scheduler.step(noise_pred, t, latents).prev_sample
+                if on_step is not None:
+                    import contextlib
+
+                    with contextlib.suppress(Exception):
+                        on_step(progress_offset + (i - start) + 1, progress_total)
+            return latents
+        finally:
+            if pipe.scheduler is not prev_scheduler:
+                pipe.scheduler = prev_scheduler
 
     # ---------------------------------------------------------------- decode
 
@@ -642,13 +822,20 @@ class TextureGenerator(DiffusionGeneratorBase):
 
         # O VAE original do SD1.5 em fp16 tem o overflow clássico do decoder
         # (cores invertidas/saturadas — é por isso que o ft-mse é default).
-        # Sem o swap (``TEXTURE2D_VAE_ID=none``), decodificar em fp32 e repor o
-        # dtype no fim — o VAE só corre uma vez por geração, o custo é aceitável.
-        upcast = not self._vae_swapped and self.device.startswith("cuda") and "float16" in str(self.torch_dtype)
-        if upcast:
-            vae = vae.to(torch.float32)
-            z = z.to(torch.float32)
-            self._log("Decode: VAE do checkpoint em fp16 → upcast fp32 (overflow clássico do decoder)")
+        # Sem o swap (``TEXTURE2D_VAE_ID=none``), decodificar em fp32.
+        # Mesmo com ft-mse, acima de 768² (16k tokens na attention do bloco
+        # médio) fp16 amplifica outliers em manchas arco-íris — promover para
+        # bfloat16 em GPUs que o suportam (mesma VRAM do fp16, expoente fp32).
+        upcast_dtype = None
+        if self.device.startswith("cuda") and "float16" in str(self.torch_dtype):
+            if not self._vae_swapped:
+                upcast_dtype = torch.float32
+                self._log("Decode: VAE do checkpoint em fp16 → upcast fp32 (overflow clássico do decoder)")
+            elif max(width, height) > 768 and torch.cuda.is_available() and torch.cuda.is_bf16_supported():
+                upcast_dtype = torch.bfloat16
+        if upcast_dtype is not None:
+            vae = vae.to(upcast_dtype)
+            z = z.to(upcast_dtype)
 
         def _integral() -> Image.Image:
             vae.disable_tiling()
@@ -694,7 +881,7 @@ class TextureGenerator(DiffusionGeneratorBase):
             self._log(f"OOM no decode integral ({exc}); retry com VAE tiling circular")
             return _tiled_circular().convert("RGB"), True
         finally:
-            if upcast:
+            if upcast_dtype is not None:
                 pipe.vae.to(self.torch_dtype)  # repor fp16 para o resto do worker
 
     # --------------------------------------------------------------- generate
@@ -714,11 +901,13 @@ class TextureGenerator(DiffusionGeneratorBase):
         refine_steps: int = DEFAULT_REFINE_STEPS,
         vae_tiling: bool | None = None,
         seam_heal: bool = True,
+        spot_heal: bool = True,
         hires: bool = True,
         should_abort: Any = None,
         on_step: Any = None,
         explicit: Collection[str] | None = None,
         max_isolated_detail: float | None = None,
+        max_chroma_spot: float | None = None,
         max_banding: float | None = None,
         max_tail_ratio: float | None = None,
         axis: str | None = None,
@@ -795,6 +984,7 @@ class TextureGenerator(DiffusionGeneratorBase):
             name: max(0.0, float(limit))
             for name, limit in (
                 ("isolated_detail", max_isolated_detail),
+                ("chroma_spot", max_chroma_spot),
                 ("banding", max_banding),
                 ("tail_ratio", max_tail_ratio),
             )
@@ -815,6 +1005,7 @@ class TextureGenerator(DiffusionGeneratorBase):
             refine_steps=refine_steps,
             vae_tiling=vae_tiling,
             seam_heal=seam_heal,
+            spot_heal=spot_heal,
             hires=hires,
             should_abort=should_abort,
             on_step=on_step,
@@ -892,6 +1083,7 @@ class TextureGenerator(DiffusionGeneratorBase):
         refine_steps: int,
         vae_tiling: bool | None,
         seam_heal: bool,
+        spot_heal: bool = True,
         hires: bool,
         should_abort: Any,
         on_step: Any,
@@ -1092,6 +1284,15 @@ class TextureGenerator(DiffusionGeneratorBase):
             report = score_tileability(image)
             healed = True
 
+        # Cura toroidal de manchas redondas cromáticas (artefactos residuais de
+        # attention-sink do SD1.5). Preserva a costura 100% tileable.
+        spots_healed = 0
+        if spot_heal and min(image.width, image.height) >= 32:
+            image, spots_healed = heal_spots(image)
+            if spots_healed > 0:
+                self._log(f"Spot heal: {spots_healed} mancha(s) redonda(s) removida(s) em coordenadas toroidais")
+                report = score_tileability(image)
+
         # Eixo: o SD1.5 não obedece a "vertical grain" — mede-se em vez de
         # pedir. Roda 90° quando as linhas saíram no eixo errado; a rotação
         # preserva a tileabilidade (o toro é simétrico) e troca os eixos.
@@ -1131,12 +1332,15 @@ class TextureGenerator(DiffusionGeneratorBase):
             "seamless_mode": seamless_mode,
             "scheduler": type(sched).__name__ if sched is not None else None,
             "hires": do_hires,
+            "hires_mode": ("pixel" if getattr(self, "_last_hires_pixel", False) else "latent") if do_hires else None,
             "gen_width": gen_w if do_hires else None,
             "gen_height": gen_h if do_hires else None,
             "refine_steps": refine_steps if do_hires else None,
             "vae_tiled_decode": used_tiling,
             "tileability": report.to_dict(),
             "seam_healed": healed,
+            "spots_healed": spots_healed or None,
+            "latent_spikes_removed": getattr(self, "_last_latent_spikes", 0) or None,
             "isolated_detail": detail.to_dict(),
             "banding": structure.banding.to_dict(),
             "tail_ratio": structure.tail.to_dict(),
@@ -1174,8 +1378,6 @@ class TextureGenerator(DiffusionGeneratorBase):
         vae_tiling: bool | None,
     ) -> tuple[Image.Image, bool]:
         """Difusão (+ refine hires) e decode — corre dentro de ``inference_mode``."""
-        import torch
-
         pipe_kwargs = pipe_kwargs_builder()
         # Em hires, pré-codifica o prompt 1 única vez no cache e reutiliza no
         # pipe + _refine_latents (evita 2º pass CLIP / swap de group offload).
@@ -1204,17 +1406,19 @@ class TextureGenerator(DiffusionGeneratorBase):
         if latents is None or latents.dim() != 4:
             raise RuntimeError("Nenhum latent devolvido pelo pipeline")
 
+        # Suprime picos isolados de attention-sink no espaço latente antes do upscale/decode.
+        latents, spikes = despike_latents(latents)
+        self._last_hires_pixel = False
+
         if do_hires:
-            target_h, target_w = height // 8, width // 8
-            if seamless_mode != "off":
-                latents = self._circular_upscale_latents(latents, target_h, target_w)
-            else:
-                latents = torch.nn.functional.interpolate(
-                    latents,
-                    size=(target_h, target_w),
-                    mode="bilinear",
-                    align_corners=False,
-                )
+            latents, used_pixel = self._upscale_latents_for_hires(
+                pipe,
+                latents,
+                width=width,
+                height=height,
+                seamless_mode=seamless_mode,
+            )
+            self._last_hires_pixel = used_pixel
             # O refine é a fase de healing do modo late — circular já ligado
             # no fim da fase principal; "full" já ligou no início.
             latents = self._refine_latents(
@@ -1230,5 +1434,11 @@ class TextureGenerator(DiffusionGeneratorBase):
                 progress_total=progress_total,
                 progress_offset=num_inference_steps,
             )
+            latents, refine_spikes = despike_latents(latents)
+            spikes += refine_spikes
+
+        self._last_latent_spikes = spikes
+        if spikes > 0:
+            self._log(f"Latent despike: {spikes} pico(s) de attention-sink suprimido(s) antes do VAE")
 
         return self._decode_latents(pipe, latents, width=width, height=height, vae_tiling=vae_tiling)

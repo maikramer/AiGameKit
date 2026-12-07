@@ -201,6 +201,13 @@ def skill_install_cmd(target: Path, force: bool) -> None:
     show_default=True,
     help="Auto-heal da costura (cross-fade da banda de borda) quando o score de tileability fica < 0.85.",
 )
+@click.option(
+    "--spot-heal/--no-spot-heal",
+    "spot_heal",
+    default=True,
+    show_default=True,
+    help="Remove manchas redondas cromáticas isoladas (attention-sink do SD1.5) em coordenadas toroidais.",
+)
 @click.option("--no-hires", is_flag=True, help="Gerar directamente à resolução pedida (sem 512 + refine).")
 @click.option(
     "--compile/--no-compile",
@@ -232,6 +239,15 @@ def skill_install_cmd(target: Path, force: bool) -> None:
         "Limiar (0..1) do pormenor isolado: um nó, uma mancha que o tiling repete em "
         "cada célula mesmo com a costura boa. Acima do limiar volta a gerar com a "
         "seed seguinte (ver --attempts). Recomendado para madeira: 0.12."
+    ),
+)
+@click.option(
+    "--max-chroma-spot",
+    type=float,
+    default=None,
+    help=(
+        "Limiar da razão cromática de mancha isolada (limpas <= 2.7; manchas redondas "
+        "arco-íris >= 3.1). Acima do limiar volta a gerar com a seed seguinte."
     ),
 )
 @click.option(
@@ -311,11 +327,13 @@ def generate_cmd(
     refine_steps: int,
     vae_tiling: bool | None,
     seam_heal: bool,
+    spot_heal: bool,
     no_hires: bool,
     torch_compile: bool,
     torch_compile_mode: str,
     channels_last: bool,
     max_isolated_detail: float | None,
+    max_chroma_spot: float | None,
     max_banding: float | None,
     max_tail_ratio: float | None,
     axis: str | None,
@@ -441,6 +459,7 @@ def generate_cmd(
                 "refine_steps": refine_steps,
                 "explicit": sorted(explicit),
                 **({"max_isolated_detail": max_isolated_detail} if max_isolated_detail is not None else {}),
+                **({"max_chroma_spot": max_chroma_spot} if max_chroma_spot is not None else {}),
                 **({"max_banding": max_banding} if max_banding is not None else {}),
                 **({"max_tail_ratio": max_tail_ratio} if max_tail_ratio is not None else {}),
                 **({"axis": axis} if axis is not None else {}),
@@ -448,6 +467,7 @@ def generate_cmd(
                 **({"attempts": attempts} if attempts > 1 else {}),
                 **({"vae_tiling": vae_tiling} if vae_tiling is not None else {}),
                 **({"seam_heal": False} if not seam_heal else {}),
+                **({"spot_heal": False} if not spot_heal else {}),
                 **({"hires": False} if no_hires else {}),
                 **({"torch_compile": True, "torch_compile_mode": torch_compile_mode} if torch_compile else {}),
                 **({"channels_last": True} if channels_last else {}),
@@ -558,9 +578,11 @@ def generate_cmd(
                 refine_steps=refine_steps,
                 vae_tiling=vae_tiling,
                 seam_heal=seam_heal,
+                spot_heal=spot_heal,
                 hires=not no_hires,
                 explicit=explicit,
                 max_isolated_detail=max_isolated_detail,
+                max_chroma_spot=max_chroma_spot,
                 max_banding=max_banding,
                 max_tail_ratio=max_tail_ratio,
                 axis=axis,
